@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1B5E4A">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="INTRAZONE — a focus dashboard for the day's three, your lists, and the long game.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>INTRAZONE — Get in the zone.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Italiana&family=Jost:wght@200;300;400&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* rich emerald base + aurora teal accents */
+  --blue:#1B5E4A;             /* deep rich emerald */
+  --navy:#0D3B2F;             /* dark emerald ink */
+  --mint:#00D466;             /* bright emerald accent */
+  --mint-soft:rgba(0,212,102,.24);
+  --teal:#4EFFAF;             /* bright mint accent */
+  --teal-soft:rgba(78,255,175,.26);
+  --peridot:#BFFF00;          /* bright peridot */
+  --peridot-soft:rgba(191,255,0,.22);
+  --cream:#FFFEF9;            /* bright cloud dancer */
+  --cream-ink:#1a1a2e;        /* dark ink on cream */
+  --mint-deep:#00A550;        /* emerald for cream bg */
+  --ink:rgba(255,255,255,.95);
+  --ink-2:rgba(255,255,255,.8);
+  --ink-3:rgba(255,255,255,.6);
+  --card:linear-gradient(160deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.09) 100%);
+  --stroke:rgba(255,255,255,.32);
+  --stroke-hi:rgba(255,255,255,.58);
+  --shadow:0 24px 48px -18px rgba(0,0,0,.2);
+  --r:22px;
+  --mono:'Space Mono',monospace;
+  --disp:'Anton',sans-serif;
+  --body:'Inter',sans-serif;
+  --rose:#ff7a9c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--body);background:var(--blue);color:var(--ink);overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeSpeed;
+  overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;
+  -webkit-tap-highlight-color:transparent}
+input,select,textarea{font-family:inherit}
+::selection{background:var(--mint);color:var(--navy)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:6px}
+
+/* ---------- BACKDROP ----------
+   Static, never animated, and deliberately kept off the compositor's
+   busy list: no blend modes, no filters, one paint at load. */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;contain:strict;
+  background:
+    radial-gradient(1200px 700px at 85% -8%, rgba(78,255,175,.38), transparent 55%),
+    radial-gradient(1100px 680px at 12% -5%, rgba(0,212,102,.28), transparent 60%),
+    radial-gradient(950px 850px at -10% 120%, rgba(78,255,175,.22), transparent 65%),
+    linear-gradient(158deg,#2A7D62 0%, #1B5E4A 52%, #0D4A38 100%);
+}
+.bg::before{content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:120px 120px;
+  -webkit-mask-image:radial-gradient(1100px 760px at 58% 38%, #000 35%, transparent 100%);
+  mask-image:radial-gradient(1100px 760px at 58% 38%, #000 35%, transparent 100%);
+}
+/* grain: was mix-blend-mode:overlay across the whole viewport, which forced
+   every layer above it through a non-accelerated blend on every frame. */
+.bg::after{content:"";position:absolute;inset:0;opacity:.16;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- SHELL ---------- */
+.app{position:relative;z-index:1;display:flex;height:100dvh;opacity:0}
+body.ready .app{opacity:1;animation:appIn .8s cubic-bezier(.22,.9,.3,1) both}
+@keyframes appIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){body.ready .app{animation:none}}
+
+.side{width:212px;flex:none;background:rgba(13,59,47,.42);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-right:1px solid rgba(242,240,235,.1);display:flex;flex-direction:column;padding:24px 0;
+  overflow:hidden}
+.brand{padding:0 22px 20px}
+.brand h1{font-family:var(--disp);font-size:25px;letter-spacing:.03em;font-weight:400}
+.brand h1 b{color:var(--mint);font-weight:400}
+.brand .sub{font-family:var(--mono);font-size:9px;letter-spacing:.34em;color:var(--ink-3);margin-top:4px}
+.brand .motto{font-family:var(--mono);font-size:10px;letter-spacing:.16em;margin-top:12px;color:var(--ink-2)}
+.brand .motto b{color:var(--mint);font-weight:400}
+nav{display:flex;flex-direction:column;gap:3px;padding:6px 12px}
+nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;
+  font-size:13.5px;font-weight:600;color:var(--ink-2);text-align:left;transition:background .18s,color .18s}
+nav button svg{width:17px;height:17px;flex:none}
+nav button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+nav button.on{color:var(--mint);background:rgba(0,255,127,.1);box-shadow:inset 0 0 0 1px rgba(0,255,127,.28)}
+.side .scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.side .stats{margin:18px 22px 0;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.side .stats .sl{font-family:var(--mono);font-size:9px;letter-spacing:.3em;color:var(--ink-3);margin-bottom:8px}
+.side .stats .sv{font-family:var(--disp);font-size:30px;color:var(--mint);line-height:1;
+  font-variant-numeric:tabular-nums}
+.side .stats .sd{font-size:11px;color:var(--ink-2);margin-top:4px}
+.side .note{margin-top:auto;padding:16px 22px 0;font-size:10.5px;line-height:1.6;color:rgba(255,255,255,.38);border-top:1px solid rgba(255,255,255,.07)}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;padding:18px 22px;gap:14px}
+
+/* ---------- HEADER ---------- */
+.hero{flex:none;display:flex;gap:14px}
+.banner{flex:1.05;position:relative;overflow:hidden;border-radius:var(--r);
+  background:linear-gradient(140deg, rgba(27,94,74,.42), rgba(0,212,102,.12) 60%);border:1px solid rgba(0,212,102,.38);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  color:var(--ink);
+  padding:16px 22px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.banner .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;gap:12px}
+.banner .row .date{color:var(--teal)}
+.banner .row .right{display:flex;gap:12px;align-items:center}
+#clock{font-variant-numeric:tabular-nums}
+.banner h2{font-family:var(--disp);font-size:clamp(26px,3vw,38px);letter-spacing:.02em;font-weight:400;line-height:1.05}
+.banner h2 b{color:var(--teal);font-weight:400}
+.banner .meta{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.5);margin-top:2px}
+
+/* ---------- DASHBOARD GRID ---------- */
+.view{display:none;flex:1;min-height:0}
+.view.on{display:flex;flex-direction:column;animation:viewIn .3s cubic-bezier(.22,.9,.3,1)}
+@keyframes viewIn{from{opacity:0;transform:translate3d(0,6px,0)}}
+.grid{flex:1;min-height:0;display:grid;gap:16px;
+  grid-template-columns:1.2fr 1fr .85fr;grid-template-rows:1fr 1fr;
+  grid-template-areas:"three general longterm" "three work fountain";
+  perspective:1300px;perspective-origin:50% 45%}
+.tilt{position:relative;min-height:0}
+.t-three{grid-area:three}.t-general{grid-area:general}.t-work{grid-area:work}.t-longterm{grid-area:longterm}.t-fountain{grid-area:fountain}
+
+/* ---- THICK GLASS TILE ----
+   The original slabs each ran backdrop-filter:blur(26px) saturate() brightness()
+   AND were re-transformed every frame by the tilt spring, which meant the browser
+   re-sampled and re-blurred everything behind five large panes on every single
+   frame. Because the backdrop here is a smooth gradient, blurring it is a no-op
+   visually — so the glass is now built from layered translucent gradients, which
+   the compositor can cache as a texture and simply move. */
+.card{position:absolute;inset:0;border-radius:var(--r);
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.1) 100%),
+    linear-gradient(200deg, rgba(0,212,102,.1), rgba(78,255,175,.05) 70%),
+    rgba(27,94,74,.3);
+  border:1px solid var(--stroke);
+  box-shadow:
+    0 26px 50px -20px rgba(0,0,0,.3),
+    0 6px 14px -8px rgba(0,0,0,.22),
+    inset 0 1.5px 0 rgba(255,255,255,.62),
+    inset 0 -1.5px 0 rgba(255,255,255,.16),
+    inset 1.5px 0 0 rgba(255,255,255,.26),
+    inset -1.5px 0 0 rgba(255,255,255,.26),
+    inset 0 0 46px rgba(255,255,255,.07);
+  display:flex;flex-direction:column;padding:20px 22px 16px;overflow:hidden;
+  contain:paint;
+  /* transform is driven by JS (tilt spring) — keep it out of the transition */
+  transition:box-shadow .3s cubic-bezier(.22,.9,.3,1),border-color .3s}
+.tilt.live .card{will-change:transform}
+.tilt:hover .card{
+  box-shadow:
+    0 40px 70px -22px rgba(0,0,0,.38),
+    0 10px 20px -10px rgba(0,0,0,.26),
+    inset 0 1.5px 0 rgba(255,255,255,.8),
+    inset 0 -1.5px 0 rgba(255,255,255,.22),
+    inset 1.5px 0 0 rgba(255,255,255,.34),
+    inset -1.5px 0 0 rgba(255,255,255,.34),
+    inset 0 0 60px rgba(255,255,255,.1);
+  border-color:var(--stroke-hi)}
+/* Specular sheen. Was a full-size element whose radial-gradient centre was
+   rewritten via custom properties on every mousemove — a style recalc and a
+   full-size repaint per pointer event, which is exactly the lag you felt.
+   Now it's a fixed circle that only ever gets a translate3d, so it lives on
+   the GPU and never touches layout or paint again. */
+.card .glare{position:absolute;left:0;top:0;width:460px;height:460px;margin:-230px 0 0 -230px;
+  pointer-events:none;z-index:3;border-radius:50%;
+  opacity:0;transition:opacity .3s ease;
+  will-change:transform,opacity;
+  background:radial-gradient(circle closest-side,
+    rgba(255,255,255,.26), rgba(255,255,255,.09) 38%, rgba(255,255,255,0) 70%)}
+/* Phones/tablets: the tilt spring already only binds on (hover:hover) and
+   (pointer:fine), but this is a hard backstop — no touch device, however it
+   reports itself, ever gets the rotateX/rotateY wobble. Desktop is untouched:
+   this query only matches when hover isn't reliably available or the pointer
+   isn't a mouse/trackpad, which real touchscreens always satisfy. */
+@media (pointer:coarse), (hover:none){
+  .tilt .card{transform:none !important}
+  .card .glare{display:none}
+}
+/* DAY WON */
+.card.won{border-color:rgba(0,255,127,.55)}
+.card.won::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:var(--r);
+  box-shadow:inset 0 0 70px rgba(0,255,127,.14);animation:wonPulse 2.4s ease-in-out infinite}
+@keyframes wonPulse{0%,100%{opacity:.5}50%{opacity:1}}
+.card.won .badge{background:rgba(0,255,127,.14);border-color:rgba(0,255,127,.4);color:var(--mint)}
+.card::before{content:"";position:absolute;top:0;left:22px;right:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--mint),rgba(0,255,127,0) 70%)}
+
+.card .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tnum{font-family:var(--mono);font-size:9.5px;letter-spacing:.32em;color:var(--ink-3)}
+.card h3{font-family:var(--disp);font-weight:400;letter-spacing:.02em;line-height:1;margin-top:5px}
+.t-three h3{font-size:clamp(30px,3vw,44px)}
+.t-general h3,.t-work h3,.t-longterm h3,.t-fountain h3{font-size:clamp(22px,2vw,30px)}
+.card h3 b{color:var(--teal);font-weight:400}
+.t-three .card h3 b{color:var(--teal)}
+.t-three .card .badge b,.t-three .card .foot .clear{color:var(--teal)}
+.t-general .card h3 b{color:var(--teal)}
+.t-general .card .badge b,.t-general .card .foot .clear{color:var(--teal)}
+.t-general .card .progress i{background:linear-gradient(90deg,var(--teal),#7CFFEA)}
+.t-general .card .adder button{background:var(--teal);color:#1a1a2e}
+.t-general .card .adder button:hover{box-shadow:0 6px 16px rgba(78,255,175,.5)}
+.t-work .card h3 b{color:var(--teal)}
+.t-work .card .badge b,.t-work .card .foot .clear{color:var(--teal)}
+.t-work .card .progress i{background:linear-gradient(90deg,var(--teal),#7CFFEA)}
+.t-work .card .adder button{background:var(--teal);color:#1a1a2e}
+.t-work .card .adder button:hover{box-shadow:0 6px 16px rgba(78,255,175,.5)}
+.t-longterm .card h3 b{color:var(--teal)}
+.t-longterm .card .badge b,.t-longterm .card .foot .clear{color:var(--teal)}
+.t-longterm .card .progress i{background:linear-gradient(90deg,var(--teal),#7CFFEA)}
+.t-longterm .card .adder button{background:var(--teal);color:#1a1a2e}
+.t-longterm .card .adder button:hover{box-shadow:0 6px 16px rgba(78,255,175,.5)}
+.t-fountain .card h3 b{color:var(--teal)}
+.t-fountain .card .badge b,.t-fountain .card .foot .clear{color:var(--teal)}
+.t-fountain .card .progress i{background:linear-gradient(90deg,var(--teal),#7CFFEA)}
+.t-fountain .card .adder button{background:var(--teal);color:#1a1a2e}
+.t-fountain .card .adder button:hover{box-shadow:0 6px 16px rgba(78,255,175,.5)}
+.card .desc{font-size:12px;color:var(--ink-2);margin-top:6px}
+.badge{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-2);
+  border:1px solid var(--stroke);border-radius:999px;padding:5px 11px;white-space:nowrap;flex:none}
+.badge b{color:var(--mint);font-weight:700}
+
+.progress{height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:12px;overflow:hidden}
+.progress i{display:block;height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),#7CFFEA);
+  transform:scaleX(0);transform-origin:left center;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+
+.list-wrap{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:12px}
+.items{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding-right:4px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.items::-webkit-scrollbar{width:6px}
+.items::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:99px}
+.empty{padding:20px 4px;font-size:12px;color:var(--ink-3);text-align:center;animation:pop .3s ease}
+.item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);
+  font-size:13px;font-weight:500;
+  transition:background .15s,opacity .25s,transform .25s}
+.item.entering{animation:pop .25s cubic-bezier(.2,.9,.3,1.25)}
+.item.leaving{opacity:0;transform:translate3d(10px,0,0) scale(.97);pointer-events:none}
+.item:hover{background:rgba(255,255,255,.13)}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.item .box{width:17px;height:17px;flex:none;border-radius:6px;border:2px solid rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;transition:background .18s,border-color .18s;background:none}
+.item.done .box{background:var(--mint);border-color:var(--mint)}
+.item.done .box::after{content:"✓";font-size:10px;font-weight:900;color:var(--navy);
+  animation:checkIn .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes checkIn{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+.item .txt{flex:1;word-break:break-word;position:relative;transition:opacity .3s;cursor:text;
+  border-radius:6px;padding:2px 5px;margin:-2px -5px}
+.item .txt:hover{background:rgba(255,255,255,.09)}
+.item .txt::after{content:"";position:absolute;left:5px;top:52%;height:1.5px;width:0;background:currentColor;transition:width .35s cubic-bezier(.22,.9,.3,1)}
+.item.done .txt{opacity:.5;cursor:default}
+.item.done .txt:hover{background:none}
+.item.done .txt::after{width:calc(100% - 10px)}
+.item input.edit{flex:1;min-width:0;background:rgba(8,11,48,.5);border:1px solid var(--mint);
+  border-radius:8px;padding:4px 8px;color:#fff;font-size:13px;font-weight:500;outline:none}
+.item .del{opacity:0;font-family:var(--mono);color:var(--ink-3);font-size:13px;padding:2px 6px;transition:opacity .15s,color .15s}
+.item:hover .del,.item:focus-within .del{opacity:1}
+.item .del:hover{color:var(--rose)}
+
+/* hide completed tasks */
+.foot .hide{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--ink-3);transition:color .15s}
+.foot .hide:hover{color:var(--ink)}
+.foot .hide.on{color:var(--mint)}
+.hidden-note{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:12px;
+  border:1px dashed rgba(0,255,127,.35);background:rgba(0,255,127,.06);
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--mint);cursor:pointer;
+  transition:background .15s;animation:pop .25s ease;user-select:none;flex:none}
+.hidden-note:hover{background:rgba(0,255,127,.12)}
+
+/* hero slots — Today's Three */
+.slots{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.slot{flex:1;min-height:0;display:flex;align-items:center;gap:16px;padding:0 18px;border-radius:16px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);transition:background .2s,border-color .2s;position:relative;overflow:hidden}
+.slot.filled{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.slot.done{border-color:rgba(0,255,127,.45);background:rgba(0,255,127,.1)}
+.slot .n{font-family:var(--disp);font-size:clamp(30px,3.2vw,48px);color:rgba(255,255,255,.22);line-height:1;flex:none;width:1.2em}
+.slot.done .n{color:rgba(0,255,127,.5)}
+.slot .box{width:22px;height:22px;flex:none;border-radius:8px;border:2px solid rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;transition:background .18s,border-color .18s}
+.slot.done .box{background:var(--mint);border-color:var(--mint)}
+.slot.done .box::after{content:"✓";font-size:13px;font-weight:900;color:var(--navy);
+  animation:checkIn .3s cubic-bezier(.2,1.6,.4,1)}
+.slot:not(.filled){cursor:text}
+.slot .txt{flex:1;font-size:clamp(14px,1.2vw,17px);font-weight:600;word-break:break-word;position:relative;
+  cursor:text;border-radius:8px;padding:4px 6px;margin:-4px -6px;transition:background .15s,opacity .3s}
+.slot .txt:hover{background:rgba(255,255,255,.08)}
+.slot .txt::after{content:"";position:absolute;left:6px;right:100%;top:52%;height:1.5px;background:currentColor;transition:right .35s cubic-bezier(.22,.9,.3,1)}
+.slot.done .txt{opacity:.55;cursor:default}
+.slot.done .txt:hover{background:none}
+.slot.done .txt::after{right:6px}
+.slot input{flex:1;background:none;border:none;outline:none;color:var(--ink);
+  font-size:clamp(14px,1.2vw,17px);font-weight:600;min-width:0}
+.slot input::placeholder{color:rgba(255,255,255,.35);font-weight:500}
+.slot .del{opacity:0;font-family:var(--mono);color:var(--ink-3);font-size:15px;padding:4px 8px;transition:opacity .15s,color .15s}
+.slot:hover .del,.slot:focus-within .del{opacity:1}
+.slot .del:hover{color:var(--rose)}
+.slot .hint{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:rgba(255,255,255,.3);flex:none}
+
+.adder{display:flex;gap:8px;margin-top:10px;flex:none}
+.adder input{flex:1;min-width:0;background:rgba(8,11,48,.45);border:1px solid rgba(255,255,255,.18);
+  border-radius:11px;padding:9px 12px;color:#fff;font-size:12.5px;outline:none;transition:border-color .2s,box-shadow .2s}
+.adder input::placeholder{color:rgba(255,255,255,.38)}
+.adder input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(0,255,127,.16)}
+.adder button{font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.1em;
+  background:var(--teal);color:#1a1a2e;border-radius:11px;padding:0 15px;transition:transform .15s,box-shadow .15s;flex:none}
+.adder button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(78,255,175,.5)}
+.adder button:active{transform:scale(.97)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex:none}
+.foot .clear{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--mint);font-weight:700}
+.foot .clear:hover{text-decoration:underline}
+.foot .count{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--ink-3)}
+button.count:hover{color:var(--ink)}
+
+/* ---------- SUB-VIEWS ---------- */
+.panel{flex:1;min-height:0;border-radius:var(--r);position:relative;overflow:hidden;
+  background:var(--card);border:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:var(--shadow), inset 0 1px 0 var(--stroke-hi);
+  padding:28px 32px 20px;display:flex;flex-direction:column}
+.panel::before{content:"";position:absolute;top:0;left:32px;right:32px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--mint),rgba(0,255,127,0) 70%)}
+.panel h3{font-family:var(--disp);font-size:clamp(30px,3.4vw,48px);font-weight:400;margin-top:5px}
+.panel h3 b{color:var(--mint);font-weight:400}
+.panel .desc{color:var(--ink-2);font-size:13px;margin-top:6px}
+.panel .list-wrap{max-width:740px;width:100%}
+.panel .items{gap:9px}
+.panel .item{font-size:14px;padding:12px 15px}
+.panel .foot{max-width:740px;width:100%}
+.panel .progress{max-width:740px;width:100%}
+
+/* ---------- SAVE / SYNC ---------- */
+.saver{margin:14px 22px 0;display:flex;flex-direction:column;gap:8px}
+.saver .savebtn{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.14em;
+  background:var(--mint);color:var(--navy);border-radius:11px;padding:11px 0;width:100%;
+  transition:transform .12s,box-shadow .15s,filter .15s}
+.saver .savebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,255,127,.4)}
+.saver .savebtn:active{transform:scale(.97)}
+.saver .status{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--ink-3);text-align:center;min-height:12px;
+  word-break:break-word;line-height:1.5}
+.saver .row2{display:flex;gap:8px}
+.saver .row2 button{flex:1;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--ink-2);
+  border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:8px 0;transition:color .15s,border-color .15s,background .15s}
+.saver .row2 button:hover{color:var(--mint);border-color:rgba(0,255,127,.4);background:rgba(0,255,127,.07)}
+.syncbtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-2);
+  border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px 0;
+  transition:color .15s,border-color .15s,background .15s}
+.syncbtn:hover{color:var(--teal);border-color:rgba(78,255,175,.45);background:rgba(78,255,175,.08)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--ink-3);transition:background .3s}
+.dot.on{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.dot.busy{background:var(--teal);animation:dotPulse 1s ease-in-out infinite}
+.dot.err{background:var(--rose)}
+@keyframes dotPulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:600;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;font-weight:700;
+  background:var(--mint);color:var(--navy);padding:10px 18px;border-radius:999px;
+  box-shadow:0 10px 30px rgba(0,255,127,.4);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:12px;max-width:min(92vw,520px);
+  transition:opacity .25s,transform .25s cubic-bezier(.2,1.2,.3,1)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.act{pointer-events:auto}
+#toast.bad{background:var(--rose);color:#2a0a14;box-shadow:0 10px 30px rgba(255,122,156,.4)}
+#toast button{font-family:var(--mono);font-size:10px;letter-spacing:.14em;font-weight:700;
+  border:1px solid rgba(0,0,0,.35);border-radius:999px;padding:4px 10px;color:inherit;flex:none}
+#toast button:hover{background:rgba(0,0,0,.12)}
+
+/* ---------- SYNC SHEET ---------- */
+.scrim{position:fixed;inset:0;z-index:500;background:rgba(4,20,15,.72);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim.on{opacity:1;visibility:visible}
+.sheet{width:min(560px,100%);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;
+  border-radius:20px;padding:26px 28px 22px;
+  background:linear-gradient(160deg,#17614c,#0d3b2f 70%);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.25);
+  transform:translateY(14px) scale(.985);transition:transform .3s cubic-bezier(.22,.9,.3,1)}
+.scrim.on .sheet{transform:none}
+.sheet .shead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.sheet h3{font-family:var(--disp);font-size:30px;font-weight:400;line-height:1}
+.sheet h3 b{color:var(--teal);font-weight:400}
+.sheet .x{border:1px solid rgba(255,255,255,.2);border-radius:999px;width:28px;height:28px;flex:none;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:13px}
+.sheet .x:hover{color:var(--rose);border-color:rgba(255,122,156,.5)}
+.sheet .lede{font-size:12.5px;line-height:1.65;color:var(--ink-2);margin-top:8px}
+.sheet .lede code{font-family:var(--mono);font-size:11.5px;background:rgba(0,0,0,.3);padding:1px 6px;border-radius:5px}
+.sheet fieldset{border:none;margin-top:18px}
+.sheet legend,.flabel{font-family:var(--mono);font-size:9.5px;letter-spacing:.28em;color:var(--mint);
+  margin-bottom:9px;display:block}
+.modes{display:flex;gap:7px;flex-wrap:wrap}
+.modes button{flex:1;min-width:104px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 6px;color:var(--ink-2);
+  transition:all .18s}
+.modes button:hover{border-color:rgba(255,255,255,.4);color:var(--ink)}
+.modes button.on{background:rgba(0,212,102,.16);border-color:var(--mint);color:var(--mint)}
+.frow{margin-top:14px}
+.sheet input[type=text],.sheet input[type=password],.sheet input[type=url]{
+  width:100%;background:rgba(4,16,12,.55);border:1px solid rgba(255,255,255,.18);border-radius:10px;
+  padding:11px 13px;color:#fff;font-size:13px;font-family:var(--mono);outline:none;
+  transition:border-color .18s,box-shadow .18s}
+.sheet input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(0,212,102,.16)}
+.sheet .help{font-size:11px;line-height:1.6;color:rgba(255,255,255,.5);margin-top:6px}
+.sheet .help a{color:var(--teal)}
+.sheet .actions{display:flex;gap:9px;margin-top:22px;flex-wrap:wrap}
+.sheet .actions button{flex:1;min-width:120px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:700;
+  border-radius:11px;padding:12px 10px;transition:transform .12s,box-shadow .15s,background .15s}
+.sheet .primary{background:var(--mint);color:var(--navy)}
+.sheet .primary:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,212,102,.4)}
+.sheet .ghost{border:1px solid rgba(255,255,255,.2);color:var(--ink-2)}
+.sheet .ghost:hover{color:var(--ink);border-color:rgba(255,255,255,.45)}
+.sheet .danger{border:1px solid rgba(255,122,156,.4);color:var(--rose)}
+.sheet .danger:hover{background:rgba(255,122,156,.12)}
+.sheet .log{font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--ink-3);
+  margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);word-break:break-word}
+.codebox{display:flex;gap:8px;margin-top:9px}
+.codebox input{flex:1;font-size:11px!important}
+.codebox button{flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:0 14px;color:var(--ink-2)}
+.codebox button:hover{color:var(--teal);border-color:rgba(78,255,175,.45)}
+.hidden{display:none!important}
+
+/* ---------- CONVERSATIONS ---------- */
+.cv-panel,.cal-panel{overflow-y:auto}
+.cv-cols{display:grid;grid-template-columns:340px 1fr;gap:18px;margin-top:18px;align-items:start}
+.cv-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px}
+.cv-boxtitle{font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--ink-3);margin-bottom:10px}
+.cv-gap{margin-top:18px}
+.cv-frow{display:flex;gap:8px;margin-bottom:8px}
+.cv-frow input,#cvPaste,.ct-add input,.mkform input{
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);border-radius:10px;
+  color:var(--ink);font-size:13px;padding:10px 12px;outline:none;min-width:0}
+.cv-frow input:focus,#cvPaste:focus,.ct-add input:focus,.mkform input:focus{border-color:var(--mint)}
+#cvWho{flex:1}
+#cvDate,.ct-add input[type=date],.mkform input[type=date]{font-family:var(--mono);font-size:11px}
+#cvPaste{width:100%;min-height:130px;resize:vertical;font-family:var(--body);line-height:1.5}
+.cv-actions{margin-top:10px;display:flex;justify-content:flex-end}
+.cv-save{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;padding:11px 16px;border-radius:10px;
+  color:var(--navy);background:var(--mint);font-weight:700;transition:filter .15s}
+.cv-save:hover{filter:brightness(1.1)}
+.cv-list{display:flex;flex-direction:column;gap:7px;max-height:420px;overflow-y:auto}
+.cvli{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 13px;border-radius:12px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:border-color .15s,background .15s}
+.cvli:hover{border-color:rgba(255,255,255,.3)}
+.cvli.on{border-color:var(--mint);background:var(--mint-soft)}
+.cvli .w{font-size:14px;font-weight:600;color:var(--ink)}
+.cvli .m{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ink-3)}
+/* detail: the numbered text boxes */
+.cvd-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.cvd-head .w{font-family:var(--disp);font-size:26px;letter-spacing:.02em}
+.cvd-head .d{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
+.cvd-head .x{margin-left:auto;font-size:12px;color:var(--ink-3);border:1px solid rgba(255,255,255,.16);
+  border-radius:9px;padding:5px 10px}
+.cvd-head .x:hover{color:var(--rose);border-color:var(--rose)}
+.cv-bubbles{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.cvb{position:relative;max-width:82%;border-radius:14px;padding:10px 13px 11px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18)}
+.cvb.me{margin-left:auto;background:var(--mint-soft);border-color:rgba(0,212,102,.4)}
+.cvb.flag{border-color:rgba(255,210,140,.55);box-shadow:0 0 18px -6px rgba(255,210,140,.35)}
+.cvb .bh{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.cvb .bn{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ink-3)}
+.cvb .sp{font-family:var(--mono);font-size:9px;letter-spacing:.18em;padding:2px 8px;border-radius:99px;
+  border:1px solid rgba(255,255,255,.24);color:var(--ink-2)}
+.cvb.me .sp{border-color:rgba(0,212,102,.5);color:var(--mint)}
+.cvb .sp:hover{border-color:var(--teal);color:var(--teal)}
+.cvb .flagmark{color:#ffd28c;font-size:12px;text-shadow:0 0 10px rgba(255,196,110,.8)}
+.cvb .mk{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.14em;padding:3px 9px;
+  border-radius:99px;border:1px solid rgba(255,210,140,.4);color:#ffd28c;opacity:0;transition:opacity .15s}
+.cvb:hover .mk,.cvb.flag .mk{opacity:1}
+.cvb .mk:hover{background:rgba(255,210,140,.14)}
+.cvb .bt{font-size:13.5px;line-height:1.55;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.mkform{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.mkform input[type=text]{flex:1;min-width:150px}
+.mkform button{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;padding:8px 12px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.2);color:var(--ink-2)}
+.mkform button.go{background:var(--mint);color:var(--navy);border:0;font-weight:700}
+.cv-sum{margin-bottom:16px}
+.cv-sum textarea{width:100%;min-height:64px;resize:vertical;background:rgba(0,0,0,.22);
+  border:1px solid rgba(255,255,255,.18);border-radius:10px;color:var(--ink);
+  font-size:13px;line-height:1.55;padding:10px 12px;outline:none}
+.cv-sum textarea:focus{border-color:var(--mint)}
+.cv-sum .pull{margin-top:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;padding:7px 12px;
+  border-radius:9px;border:1px solid rgba(255,210,140,.4);color:#ffd28c}
+.cv-sum .pull:hover{background:rgba(255,210,140,.12)}
+/* assignments */
+.ct-add{display:flex;gap:7px;margin-bottom:10px}
+.ct-add input[type=text]{flex:1}
+.ct-add button{font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:0 14px;border-radius:10px;
+  background:var(--mint);color:var(--navy);font-weight:700}
+.ctrow{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;margin-bottom:6px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13)}
+.ctrow .box{width:19px;height:19px;flex:none;border-radius:6px;border:1.5px solid rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s}
+.ctrow.done .box{background:var(--mint);border-color:var(--mint)}
+.ctrow.done .box::after{content:"✓";color:var(--navy);font-size:12px;font-weight:700}
+.ctrow .ctxt{flex:1;min-width:0;font-size:13.5px;line-height:1.4}
+.ctrow.done .ctxt{opacity:.45;text-decoration:line-through}
+.ctrow .ctmeta{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--ink-3);margin-top:2px}
+.ctrow .duechip{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:3px 8px;border-radius:99px;
+  border:1px solid rgba(255,255,255,.2);color:var(--ink-2);white-space:nowrap}
+.ctrow.today .duechip{border-color:var(--mint);color:var(--mint)}
+.ctrow.over .duechip{border-color:var(--rose);color:var(--rose)}
+.ctrow .towork,.ctrow .del{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-3);
+  border:1px solid transparent;border-radius:8px;padding:4px 7px;opacity:0;transition:opacity .15s}
+.ctrow:hover .towork,.ctrow:hover .del{opacity:1}
+.ctrow .towork:hover{color:var(--teal);border-color:rgba(78,255,175,.4)}
+.ctrow .del:hover{color:var(--rose)}
+/* ---------- CALENDAR ---------- */
+.cal-head{display:flex;align-items:center;gap:10px;margin:18px 0 12px}
+.cal-head button{font-family:var(--mono);font-size:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;
+  padding:7px 13px;color:var(--ink-2)}
+.cal-head button:hover{color:var(--mint);border-color:rgba(0,212,102,.5)}
+#calTitle{font-family:var(--disp);font-size:22px;letter-spacing:.06em;min-width:210px;text-align:center}
+#calTodayBtn{margin-left:auto;font-size:9.5px;letter-spacing:.18em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:820px}
+.cal-grid .ch{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--ink-3);
+  text-align:center;padding:4px 0 6px}
+.cal-grid .cc{position:relative;min-height:62px;border-radius:12px;border:1px solid rgba(255,255,255,.13);
+  background:rgba(255,255,255,.05);display:flex;align-items:flex-start;justify-content:flex-start;
+  padding:7px 9px;font-size:13px;color:var(--ink-2);transition:border-color .15s,background .15s}
+.cal-grid .cc:hover{border-color:rgba(255,255,255,.35)}
+.cal-grid .cc.out{opacity:.32}
+.cal-grid .cc.td{border-color:var(--mint);color:var(--mint);font-weight:700}
+.cal-grid .cc.sel{background:var(--mint-soft);border-color:var(--mint)}
+.cal-grid .cc.has i{position:absolute;right:8px;bottom:7px;font-style:normal;font-family:var(--mono);
+  font-size:8.5px;color:#ffd28c;min-width:8px;height:8px;line-height:8px;text-align:center}
+.cal-grid .cc.has i:empty{background:#ffd28c;border-radius:99px;box-shadow:0 0 8px rgba(255,196,110,.9)}
+.cal-day{max-width:820px;margin-top:16px}
+@media (max-width:1100px){
+  .cv-cols{grid-template-columns:1fr}
+  .cv-list{max-height:260px}
+  .cvb{max-width:100%}
+}
+@media (max-width:760px){
+  .cal-grid .cc{min-height:44px;padding:4px 6px;font-size:11.5px;border-radius:9px}
+  #calTitle{font-size:17px;min-width:0;flex:1}
+  .cv-frow{flex-wrap:wrap}
+  .ct-add{flex-wrap:wrap}
+  .ct-add input[type=text]{flex:1 1 100%}
+  .ctrow .towork,.ctrow .del{opacity:1}
+  .cvb .mk{opacity:1}
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1100px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .hero{flex-direction:column}
+  .grid{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"three" "general" "work" "longterm" "fountain";height:auto;perspective:none}
+  .t-three{min-height:440px}.t-general,.t-work,.t-longterm,.t-fountain{min-height:380px}
+  .card{position:relative;inset:auto;height:100%}
+  .side{overflow:visible}
+}
+@media (max-width:760px){
+  .side{position:fixed;bottom:0;left:0;right:0;top:auto;width:auto;flex-direction:row;align-items:center;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:50;
+    border-top:1px solid rgba(255,255,255,.1);border-right:none}
+  .brand .sub,.brand .motto,.side .note,.side .stats,.side .saver .row2,.side .saver .status{display:none}
+  .side .scroller{overflow:visible;flex-direction:row;align-items:center;flex:1;min-height:0}
+  .brand{padding:0 10px 0 0}.brand h1{font-size:17px}
+  nav{flex-direction:row;padding:0;margin-left:auto;gap:2px}
+  nav button span{display:none}
+  nav button{padding:10px 12px}
+  .saver{margin:0 0 0 6px;flex-direction:row;gap:6px;align-items:center}
+  .saver .savebtn{width:auto;padding:10px 14px;font-size:11px}
+  .saver .syncbtn{width:auto;padding:10px 12px}
+  .main{padding:14px 14px 96px}
+  .banner .row{font-size:9.5px;letter-spacing:.18em}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+/* a tilt spring is meaningless without a mouse — and costs a frame budget */
+@media (hover:none),(pointer:coarse){
+  .card .glare{display:none}
+  .grid{perspective:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <h1>INTRA<b>ZONE</b></h1>
+      <div class="sub">MANAGEMENT SYSTEM</div>
+      <div class="motto">GET IN THE <b>ZONE.</b></div>
+    </div>
+    <div class="scroller">
+      <nav>
+        <button class="on" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button data-view="missions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h12"/><circle cx="18" cy="6" r="2"/></svg>
+          <span>Key missions</span>
+        </button>
+        <button data-view="goals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+          <span>Daily goals</span>
+        </button>
+        <button data-view="convos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.5-2.7A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>
+          <span>Conversations</span>
+        </button>
+        <button data-view="calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>Calendar</span>
+        </button>
+      </nav>
+      <div class="stats">
+        <div class="sl">TODAY'S PROGRESS</div>
+        <div class="sv" id="statPct">0%</div>
+        <div class="sd" id="statDetail">0 of 0 tasks done</div>
+      </div>
+      <div class="saver">
+        <button class="savebtn" id="saveBtn">SAVE ✓</button>
+        <button class="syncbtn" id="syncOpen" title="Set up sync across your devices">
+          <span class="dot" id="syncDot"></span><span id="syncLabel">SYNC OFF</span>
+        </button>
+        <div class="status" id="saveStatus"></div>
+        <div class="row2">
+          <button id="exportBtn" title="Download a backup file">EXPORT</button>
+          <button id="importBtn" title="Restore from a backup file">IMPORT</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      </div>
+      <div class="note">Saves to this device the moment you type. Turn on Sync to carry the same lists to your phone and tablet.</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="hero">
+      <div class="banner">
+        <div class="row">
+          <span class="date" id="dateStr"></span>
+          <span class="right"><span id="clock"></span></span>
+        </div>
+        <h2>GET IN THE <b>ZONE.</b></h2>
+        <div class="meta" id="greeting"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view on" id="view-dashboard">
+      <div class="grid">
+        <div class="tilt t-three" data-tilt>
+          <div class="card">
+            <div class="head">
+              <div>
+                <div class="tnum">LIST 01 · PRIORITY</div>
+                <h3>TODAY'S <b>THREE</b></h3>
+                <div class="desc">The 3 things that have to happen today. No more, no less.</div>
+              </div>
+              <div class="badge" id="badge-three"><b>0</b>/3</div>
+            </div>
+            <div class="progress"><i id="prog-three"></i></div>
+            <div class="slots" id="slots-three"></div>
+            <div class="foot">
+              <button class="clear" data-clear="three">RESET DAY</button>
+              <span class="count">CLICK · TYPE · IT SAVES ITSELF</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt t-general" data-tilt>
+          <div class="card">
+            <div class="head">
+              <div>
+                <div class="tnum">LIST 02</div>
+                <h3>GENERAL <b>TO-DO</b></h3>
+              </div>
+              <div class="badge" id="badge-general"><b>0</b>/0</div>
+            </div>
+            <div class="progress"><i id="prog-general"></i></div>
+            <div class="list-wrap">
+              <div class="items" id="items-general"></div>
+              <div class="adder">
+                <input id="in-general" placeholder="Add a task…" maxlength="120" aria-label="Add a general task">
+                <button data-add="general">ADD</button>
+              </div>
+            </div>
+            <div class="foot">
+              <button class="clear" data-clear="general">CLEAR</button>
+              <button class="hide" data-hide="general">HIDE DONE</button>
+              <button class="count" data-sweep="general">SWEEP DONE ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt t-work" data-tilt>
+          <div class="card">
+            <div class="head">
+              <div>
+                <div class="tnum">LIST 03</div>
+                <h3>WORK <b>TO-DO</b></h3>
+              </div>
+              <div class="badge" id="badge-work"><b>0</b>/0</div>
+            </div>
+            <div class="progress"><i id="prog-work"></i></div>
+            <div class="list-wrap">
+              <div class="items" id="items-work"></div>
+              <div class="adder">
+                <input id="in-work" placeholder="Add a work task…" maxlength="120" aria-label="Add a work task">
+                <button data-add="work">ADD</button>
+              </div>
+            </div>
+            <div class="foot">
+              <button class="clear" data-clear="work">CLEAR</button>
+              <button class="hide" data-hide="work">HIDE DONE</button>
+              <button class="count" data-sweep="work">SWEEP DONE ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt t-longterm" data-tilt>
+          <div class="card">
+            <div class="head">
+              <div>
+                <div class="tnum">LIST 04 · LONG TERM</div>
+                <h3>LONG TERM <b>TO-DO</b></h3>
+              </div>
+              <div class="badge" id="badge-longterm"><b>0</b>/0</div>
+            </div>
+            <div class="progress"><i id="prog-longterm"></i></div>
+            <div class="list-wrap">
+              <div class="items" id="items-longterm"></div>
+              <div class="adder">
+                <input id="in-longterm" placeholder="Add a long-term task…" maxlength="140" aria-label="Add a long-term task">
+                <button data-add="longterm">ADD</button>
+              </div>
+            </div>
+            <div class="foot">
+              <button class="clear" data-clear="longterm">CLEAR</button>
+              <button class="hide" data-hide="longterm">HIDE DONE</button>
+              <button class="count" data-sweep="longterm">SWEEP DONE ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt t-fountain" data-tilt>
+          <div class="card">
+            <div class="head">
+              <div>
+                <div class="tnum">LIST 05 · HOPE</div>
+                <h3>FOUNTAIN OF HOPE <b>TO-DO</b></h3>
+              </div>
+              <div class="badge" id="badge-fountain"><b>0</b>/0</div>
+            </div>
+            <div class="progress"><i id="prog-fountain"></i></div>
+            <div class="list-wrap">
+              <div class="items" id="items-fountain"></div>
+              <div class="adder">
+                <input id="in-fountain" placeholder="Add a hope…" maxlength="140" aria-label="Add a hope">
+                <button data-add="fountain">ADD</button>
+              </div>
+            </div>
+            <div class="foot">
+              <button class="clear" data-clear="fountain">CLEAR</button>
+              <button class="hide" data-hide="fountain">HIDE DONE</button>
+              <button class="count" data-sweep="fountain">SWEEP DONE ✓</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEY MISSIONS -->
+    <div class="view" id="view-missions">
+      <div class="panel">
+        <div class="tnum">LONG GAME</div>
+        <h3>KEY <b>MISSIONS</b></h3>
+        <div class="desc">The big rocks. Weeks and months, not hours.</div>
+        <div class="progress"><i id="prog-missions"></i></div>
+        <div class="list-wrap">
+          <div class="items" id="items-missions"></div>
+          <div class="adder">
+            <input id="in-missions" placeholder="Name a mission…" maxlength="160" aria-label="Name a mission">
+            <button data-add="missions">ADD</button>
+          </div>
+        </div>
+        <div class="foot">
+          <button class="clear" data-clear="missions">CLEAR</button>
+          <button class="hide" data-hide="missions">HIDE DONE</button>
+          <span class="count" id="count-missions"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY GOALS -->
+    <div class="view" id="view-goals">
+      <div class="panel">
+        <div class="tnum">EVERY DAY · CHECKMARKS RESET AT MIDNIGHT</div>
+        <h3>DAILY <b>GOALS</b></h3>
+        <div class="desc">Habits and non-negotiables. The list stays; the checks start fresh each morning.</div>
+        <div class="progress"><i id="prog-goals"></i></div>
+        <div class="list-wrap">
+          <div class="items" id="items-goals"></div>
+          <div class="adder">
+            <input id="in-goals" placeholder="Add a daily goal…" maxlength="120" aria-label="Add a daily goal">
+            <button data-add="goals">ADD</button>
+          </div>
+        </div>
+        <div class="foot">
+          <button class="clear" data-clear="goals">CLEAR LIST</button>
+          <button class="hide" data-hide="goals">HIDE DONE</button>
+          <span class="count" id="count-goals"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONVERSATIONS -->
+    <div class="view" id="view-convos">
+      <div class="panel cv-panel">
+        <div class="tnum">RECORDS · WHO SAID WHAT · WHAT YOU OWE</div>
+        <h3>CONVER<b>SATIONS</b></h3>
+        <div class="desc">Keep every meeting on record. Paste an email thread or transcript below — it splits into speaker boxes, flags the "you have to…" lines, and turns them into tasks with due dates.</div>
+        <div class="cv-cols">
+          <div class="cv-left">
+            <div class="cv-box">
+              <div class="cv-boxtitle">NEW RECORD</div>
+              <div class="cv-frow">
+                <input id="cvWho" placeholder="Who? e.g. Pastor Helen" maxlength="60" aria-label="Who was this conversation with">
+                <input type="date" id="cvDate" aria-label="Date of conversation">
+              </div>
+              <textarea id="cvPaste" placeholder="Paste the conversation, email, or transcript here…&#10;&#10;Lines like  Helen: …  or  Me: …  keep the speakers apart. Plain notes work too — every line becomes a box."></textarea>
+              <div class="cv-actions"><button class="cv-save" id="cvSave">SAVE CONVERSATION</button></div>
+            </div>
+            <div class="cv-boxtitle cv-gap">SAVED RECORDS</div>
+            <div id="cvList" class="cv-list"></div>
+          </div>
+          <div class="cv-right">
+            <div id="cvDetail" class="cv-detail"></div>
+            <div class="cv-box cv-assign">
+              <div class="cv-boxtitle">ASSIGNMENTS — WHAT'S OWED, AND WHEN</div>
+              <div class="ct-add">
+                <input id="ctQuickTxt" placeholder="Add a task by hand…" maxlength="200" aria-label="New assignment">
+                <input type="date" id="ctQuickDue" aria-label="Due date">
+                <button id="ctQuickAdd">ADD</button>
+              </div>
+              <div id="ctList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="view" id="view-calendar">
+      <div class="panel cal-panel">
+        <div class="tnum">DUE DATES AT A GLANCE</div>
+        <h3>CAL<b>ENDAR</b></h3>
+        <div class="cal-head">
+          <button id="calPrev" aria-label="Previous month">‹</button>
+          <div id="calTitle"></div>
+          <button id="calNext" aria-label="Next month">›</button>
+          <button id="calTodayBtn">TODAY</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-day" id="calDay"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- SYNC SHEET ---------- -->
+<div class="scrim" id="syncScrim" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div class="sheet" id="syncSheet">
+    <div class="shead">
+      <div>
+        <div class="tnum">YOUR LISTS, EVERYWHERE</div>
+        <h3 id="syncTitle">SYNC <b>DEVICES</b></h3>
+      </div>
+      <button class="x" id="syncClose" aria-label="Close">✕</button>
+    </div>
+    <p class="lede">Your lists already save to this device on their own. Turn on sync and they also travel — open this page on your phone, paste the same sync code, and both screens stay in step.</p>
+
+    <fieldset>
+      <legend>WHERE THE COPY LIVES</legend>
+      <div class="modes" id="syncModes" role="radiogroup" aria-label="Sync mode">
+        <button data-mode="off" role="radio">THIS DEVICE ONLY</button>
+        <button data-mode="jsonblob" role="radio">SHARED LOCKER</button>
+        <button data-mode="custom" role="radio">MY OWN SERVER</button>
+      </div>
+    </fieldset>
+
+    <div id="paneJsonblob" class="hidden">
+      <div class="frow">
+        <span class="flabel">SYNC ID</span>
+        <div class="codebox">
+          <input type="text" id="blobId" placeholder="Press Create to get one" spellcheck="false" autocomplete="off">
+          <button id="blobNew">CREATE</button>
+        </div>
+        <p class="help">The locker is free storage at jsonblob.com and needs no account. Anything you write there is reachable by anyone holding the ID, so set a passphrase below — the app encrypts everything before it leaves your device. A locker is deleted if nothing touches it for 75 days; opening this app anywhere counts as touching it.</p>
+      </div>
+    </div>
+
+    <div id="paneCustom" class="hidden">
+      <div class="frow">
+        <span class="flabel">ENDPOINT URL</span>
+        <input type="url" id="customUrl" placeholder="https://example.com/intrazone.json" spellcheck="false" autocomplete="off">
+        <p class="help">Any address that answers <code>GET</code> with your saved JSON and accepts <code>PUT</code> to replace it. A Cloudflare Worker with KV, a Firebase Realtime Database <code>.json</code> URL, or a Supabase function all work. It must send CORS headers.</p>
+      </div>
+      <div class="frow">
+        <span class="flabel">HEADER (OPTIONAL)</span>
+        <div class="codebox">
+          <input type="text" id="customHeaderName" placeholder="X-Api-Key" spellcheck="false" autocomplete="off">
+          <input type="password" id="customHeaderValue" placeholder="value" autocomplete="off">
+        </div>
+        <p class="help">Sent with every request, if your endpoint wants an API key.</p>
+      </div>
+    </div>
+
+    <div id="paneShared" class="hidden">
+      <div class="frow">
+        <span class="flabel">PASSPHRASE</span>
+        <input type="password" id="syncPass" placeholder="Something only you know" autocomplete="off">
+        <p class="help">Locks the copy before it's uploaded. Enter the same words on every device. Nobody can recover it for you, including this app — write it down somewhere.</p>
+      </div>
+      <div class="frow">
+        <span class="flabel">PAIR ANOTHER DEVICE</span>
+        <div class="codebox">
+          <input type="text" id="syncCode" readonly spellcheck="false" placeholder="Save first, then copy this">
+          <button id="copyCode">COPY</button>
+        </div>
+        <p class="help">Open this page on the other device, tap Sync, and paste this into the ID box — mode, address and passphrase all come with it.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="syncSave">SAVE &amp; SYNC NOW</button>
+      <button class="ghost" id="syncPullOnly">PULL FROM CLOUD</button>
+      <button class="danger" id="syncForget">TURN OFF</button>
+    </div>
+    <div class="log" id="syncLog">Sync is off. Everything is stored on this device.</div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="iz-app">
+/* ============================================================================
+   INTRAZONE — application core
+   ----------------------------------------------------------------------------
+   Three things live in here:
+     1. A durable store. Every change lands in IndexedDB *and* localStorage, so
+        a note typed today is still here in two months.
+     2. A sync engine. Optional, encrypted, and merges per item rather than
+        overwriting whole lists — two devices can both be edited offline and
+        neither loses work.
+     3. A single animation ticker. Everything that moves shares one rAF loop and
+        writes only transforms, so nothing fights for the frame budget.
+   ========================================================================== */
+(() => {
+'use strict';
+
+const LISTS = ['three','general','work','longterm','fountain','missions','goals'];
+const LS_KEY   = 'intrazone_v3';
+const LS_LEGACY= 'intrazone_v2';
+const CFG_KEY  = 'intrazone_sync_cfg';
+const TOMBSTONE_MS = 60*24*60*60*1000;   /* keep deletions for 60 days so a
+                                            device that's been off a while can't
+                                            resurrect what you threw away */
+
+const $  = s => document.querySelector(s);
+const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+const now = () => Date.now();
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const uid = () => 'i'+now().toString(36)+Math.random().toString(36).slice(2,8);
+const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const FINE_POINTER = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
+
+/* ==========================================================================
+   1. TICKER — one requestAnimationFrame for the whole page
+   --------------------------------------------------------------------------
+   The old build ran a separate rAF loop per glass tile plus one for the verse
+   bar plus one for the percentage counter, and none of them ever stopped for a
+   hidden tab. Now: one loop, it sleeps when there's no work, and it sleeps when
+   you're looking at something else.
+   ======================================================================== */
+const Ticker = (() => {
+  const jobs = new Set();
+  let raf = 0, last = 0;
+  function run(t){
+    raf = 0;
+    const dt = last ? Math.min(64, t-last) : 16.7;
+    last = t;
+    for(const job of jobs){
+      let keep = true;
+      try{ keep = job(dt, t) !== false; }catch(e){ keep = false; }
+      if(!keep) jobs.delete(job);
+    }
+    if(jobs.size && !document.hidden) raf = requestAnimationFrame(run);
+    else { raf = 0; last = 0; }
+  }
+  function wake(){
+    if(!raf && jobs.size && !document.hidden) raf = requestAnimationFrame(run);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ if(raf) cancelAnimationFrame(raf); raf = 0; last = 0; }
+    else wake();
+  });
+  return {
+    add(fn){ jobs.add(fn); wake(); },
+    remove(fn){ jobs.delete(fn); },
+    has(fn){ return jobs.has(fn); },
+    get pending(){ return !!raf; },
+    get busy(){ return jobs.size > 0; },
+    get size(){ return jobs.size; }
+  };
+})();
+
+/* ==========================================================================
+   2. STORE — IndexedDB primary, localStorage mirror
+   ======================================================================== */
+const Store = (() => {
+  let db = null, dead = false;
+
+  function open(){
+    return new Promise(res => {
+      if(dead) return res(null);
+      let req;
+      try{ req = indexedDB.open('intrazone', 1); }
+      catch(e){ dead = true; return res(null); }
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if(!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+      };
+      req.onsuccess = () => { db = req.result; res(db); };
+      req.onerror   = () => { dead = true; res(null); };
+      /* Safari in private mode can hang here forever rather than erroring. */
+      setTimeout(() => { if(!db){ dead = true; res(null); } }, 2500);
+    });
+  }
+
+  async function idbGet(key){
+    const d = db || await open();
+    if(!d) return null;
+    return new Promise(res => {
+      try{
+        const r = d.transaction('kv','readonly').objectStore('kv').get(key);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror   = () => res(null);
+      }catch(e){ res(null); }
+    });
+  }
+  async function idbSet(key,val){
+    const d = db || await open();
+    if(!d) return false;
+    return new Promise(res => {
+      try{
+        const tx = d.transaction('kv','readwrite');
+        tx.objectStore('kv').put(val,key);
+        tx.oncomplete = () => res(true);
+        tx.onerror    = () => res(false);
+        tx.onabort    = () => res(false);
+      }catch(e){ res(false); }
+    });
+  }
+
+  function lsGet(key){ try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; } }
+  function lsSet(key,val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch(e){ return false; }   /* quota / private mode — IDB still has it */
+  }
+
+  return {
+    /* Ask the browser to treat this data as worth keeping. Without it, some
+       browsers evict site storage under pressure, which is how "I typed it
+       months ago and it's gone" happens. */
+    async harden(){
+      try{
+        if(navigator.storage && navigator.storage.persist){
+          if(!(await navigator.storage.persisted())) await navigator.storage.persist();
+        }
+      }catch(e){}
+    },
+    async read(){
+      const [fromIdb, fromLs] = [await idbGet('state'), lsGet(LS_KEY)];
+      /* whichever copy saw the most recent edit wins */
+      if(fromIdb && fromLs) return (fromIdb.savedAt||0) >= (fromLs.savedAt||0) ? fromIdb : fromLs;
+      return fromIdb || fromLs || null;
+    },
+    readLegacy(){ return lsGet(LS_LEGACY); },
+    write(state){
+      state.savedAt = now();
+      const okLs = lsSet(LS_KEY, state);
+      idbSet('state', state);
+      return okLs;
+    },
+    writeSync(state){ state.savedAt = now(); lsSet(LS_KEY, state); },
+    cfgRead(){ return lsGet(CFG_KEY) || {mode:'off'}; },
+    cfgWrite(c){ lsSet(CFG_KEY, c); }
+  };
+})();
+
+/* ==========================================================================
+   3. STATE — schema, migration, merge
+   ======================================================================== */
+function blank(){
+  const s = { v:3, did:'d'+Math.random().toString(36).slice(2,10), lists:{}, meta:{}, mts:{}, savedAt:0 };
+  LISTS.forEach(k => s.lists[k] = []);
+  s.meta = { hideDone:{}, verseIdx:-1, verseHidden:false, goalsDate:todayKey() };
+  return s;
+}
+function todayKey(){ const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+
+/* Old saves stored plain {txt,done} with meaning carried by array position.
+   Sync needs stable identity, so everything gets an id and an edit stamp. */
+function migrate(raw){
+  if(!raw || typeof raw !== 'object') return blank();
+  if(raw.v === 3 && raw.lists){
+    const s = blank();
+    s.did = raw.did || s.did;
+    s.savedAt = raw.savedAt || 0;
+    LISTS.forEach(k => {
+      const src = Array.isArray(raw.lists && raw.lists[k]) ? raw.lists[k] : [];
+      s.lists[k] = src.filter(it => it && typeof it === 'object').map((it,i) => ({
+        id:  String(it.id || uid()),
+        txt: String(it.txt == null ? '' : it.txt).slice(0,400),
+        done: !!it.done,
+        ord: typeof it.ord === 'number' ? it.ord : i,
+        ut:  typeof it.ut === 'number' ? it.ut : 0,
+        del: typeof it.del === 'number' ? it.del : 0
+      }));
+    });
+    s.meta = Object.assign(s.meta, raw.meta || {});
+    if(!s.meta.hideDone || typeof s.meta.hideDone !== 'object') s.meta.hideDone = {};
+    s.mts = Object.assign({}, raw.mts || {});
+    return s;
+  }
+  /* v2 (or anything shaped like it) */
+  const s = blank();
+  const t = raw.lastSaved || now();
+  LISTS.forEach(k => {
+    const src = Array.isArray(raw.lists && raw.lists[k]) ? raw.lists[k] : [];
+    s.lists[k] = src.filter(it => it && typeof it === 'object').map((it,i) => ({
+      id: uid(), txt: String(it.txt == null ? '' : it.txt).slice(0,400),
+      done: !!it.done, ord:i, ut:t, del:0
+    }));
+  });
+  s.meta.hideDone   = (raw.hideDone && typeof raw.hideDone === 'object') ? raw.hideDone : {};
+  s.meta.verseIdx   = typeof raw.verseIdx === 'number' ? raw.verseIdx : -1;
+  s.meta.verseHidden= !!raw.verseHidden;
+  s.meta.goalsDate  = todayKey();
+  LISTS.forEach(k => { s.mts['hideDone.'+k] = t; });
+  return s;
+}
+
+/* Per-item last-write-wins. Deletions are entries too, so a delete on your
+   phone doesn't come back the next time your laptop uploads. */
+function merge(a,b){
+  const out = blank();
+  out.did = a.did;
+  out.savedAt = Math.max(a.savedAt||0, b.savedAt||0);
+  LISTS.forEach(k => {
+    const byId = new Map();
+    const take = arr => (arr||[]).forEach(it => {
+      if(!it || !it.id) return;
+      const cur = byId.get(it.id);
+      if(!cur || (it.ut||0) > (cur.ut||0)) byId.set(it.id, it);
+    });
+    take(a.lists[k]); take(b.lists[k]);
+    const cutoff = now() - TOMBSTONE_MS;
+    out.lists[k] = Array.from(byId.values())
+      .filter(it => !(it.del && it.del < cutoff))
+      .sort((x,y) => (x.ord - y.ord) || (x.id < y.id ? -1 : 1));
+  });
+  const keys = new Set(Object.keys(a.meta||{}).concat(Object.keys(b.meta||{})));
+  keys.forEach(k => {
+    if(k === 'hideDone') return;
+    const ta = (a.mts||{})[k] || 0, tb = (b.mts||{})[k] || 0;
+    const win = tb > ta ? b : a;
+    out.meta[k] = win.meta[k];
+    out.mts[k]  = Math.max(ta,tb);
+  });
+  out.meta.hideDone = {};
+  LISTS.forEach(k => {
+    const key = 'hideDone.'+k;
+    const ta = (a.mts||{})[key] || 0, tb = (b.mts||{})[key] || 0;
+    const win = tb > ta ? b : a;
+    out.meta.hideDone[k] = !!((win.meta.hideDone||{})[k]);
+    out.mts[key] = Math.max(ta,tb);
+  });
+  return out;
+}
+
+let state = blank();
+const live  = k => state.lists[k].filter(it => !it.del);
+const maxOrd= k => state.lists[k].reduce((m,it) => Math.max(m, it.ord||0), -1);
+
+/* ---- write path -------------------------------------------------------- */
+let saveT = 0, syncT = 0, dirty = false;
+function touch(){
+  dirty = true;
+  clearTimeout(saveT);
+  saveT = setTimeout(flush, 280);          /* typing shouldn't serialise on every keystroke */
+  clearTimeout(syncT);
+  syncT = setTimeout(() => Sync.run('auto'), 2600);
+  setSaveStatus('SAVING…');
+}
+function flush(){
+  clearTimeout(saveT);
+  if(!dirty) return;
+  dirty = false;
+  Store.write(state);
+  setSaveStatus('SAVED · ' + new Date(state.savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+}
+function markMeta(key){ state.mts[key] = now(); touch(); }
+function setSaveStatus(txt){ const el = $('#saveStatus'); if(el) el.textContent = txt; }
+
+/* Nothing is lost when the tab goes away — localStorage writes synchronously,
+   which is exactly what you want in a pagehide handler. */
+function panicSave(){ if(dirty){ dirty = false; clearTimeout(saveT); Store.writeSync(state); } }
+window.addEventListener('pagehide', panicSave);
+window.addEventListener('beforeunload', panicSave);
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) panicSave();
+  else Sync.run('focus');
+});
+
+/* ==========================================================================
+   4. TOAST
+   ======================================================================== */
+let toastT = 0;
+function toast(msg, opts){
+  opts = opts || {};
+  const t = $('#toast');
+  clearTimeout(toastT);
+  t.textContent = '';
+  t.classList.toggle('bad', !!opts.bad);
+  const label = document.createElement('span');
+  label.textContent = msg;
+  t.appendChild(label);
+  if(opts.action){
+    const b = document.createElement('button');
+    b.textContent = opts.action;
+    b.onclick = () => { t.classList.remove('show','act'); clearTimeout(toastT); opts.onAction(); };
+    t.appendChild(b);
+    t.classList.add('act');
+  } else t.classList.remove('act');
+  t.classList.add('show');
+  toastT = setTimeout(() => t.classList.remove('show','act'), opts.action ? 6500 : 1700);
+}
+
+/* ==========================================================================
+   5. CRYPTO — AES-GCM, key stretched from your passphrase
+   ======================================================================== */
+const Crypt = (() => {
+  const subtle = (window.crypto && window.crypto.subtle) || null;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const keyCache = new Map();
+
+  async function keyFor(pass, salt){
+    const ck = pass+'\u0000'+salt;
+    if(keyCache.has(ck)) return keyCache.get(ck);
+    const base = await subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const k = await subtle.deriveKey(
+      { name:'PBKDF2', salt: enc.encode('intrazone|'+salt), iterations:150000, hash:'SHA-256' },
+      base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+    keyCache.set(ck, k);
+    return k;
+  }
+  const b64  = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+  const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+  return {
+    available: !!subtle,
+    async seal(obj, pass, salt){
+      if(!pass || !subtle) return { iz:1, enc:0, body:obj };
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const k  = await keyFor(pass, salt);
+      const ct = await subtle.encrypt({name:'AES-GCM', iv}, k, enc.encode(JSON.stringify(obj)));
+      return { iz:1, enc:1, iv:b64(iv), body:b64(ct) };
+    },
+    async open(pkg, pass, salt){
+      if(!pkg || typeof pkg !== 'object') return null;
+      if(!pkg.enc) return pkg.body !== undefined ? pkg.body : pkg;
+      if(!pass) throw new Error('NEEDPASS');
+      if(!subtle) throw new Error('NOCRYPTO');
+      const k = await keyFor(pass, salt);
+      let plain;
+      try{
+        plain = await subtle.decrypt({name:'AES-GCM', iv:ub64(pkg.iv)}, k, ub64(pkg.body));
+      }catch(e){ throw new Error('BADPASS'); }
+      return JSON.parse(dec.decode(plain));
+    }
+  };
+})();
+
+/* ==========================================================================
+   6. SYNC
+   ======================================================================== */
+const Sync = (() => {
+  let cfg = Store.cfgRead();
+  let busy = false, lastErr = '', lastOk = 0;
+
+  const JB = 'https://jsonblob.com/api/jsonBlob';
+
+  function saltFor(){ return cfg.mode === 'jsonblob' ? (cfg.blobId||'') : (cfg.url||''); }
+
+  function headers(){
+    const h = {'Content-Type':'application/json','Accept':'application/json'};
+    if(cfg.mode === 'custom' && cfg.hName && cfg.hValue) h[cfg.hName] = cfg.hValue;
+    return h;
+  }
+  function endpoint(){
+    if(cfg.mode === 'jsonblob') return JB+'/'+encodeURIComponent(cfg.blobId||'');
+    if(cfg.mode === 'custom')   return cfg.url || '';
+    return '';
+  }
+  /* Never let a dead network hang the app. */
+  function withTimeout(p, ms){
+    return Promise.race([p, new Promise((_,rej) => setTimeout(() => rej(new Error('TIMEOUT')), ms))]);
+  }
+
+  async function remoteGet(){
+    const url = endpoint();
+    if(!url) return null;
+    const r = await withTimeout(fetch(url, {method:'GET', headers:headers(), cache:'no-store'}), 15000);
+    if(r.status === 404) return null;
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const txt = await r.text();
+    if(!txt || !txt.trim()) return null;
+    let pkg;
+    try{ pkg = JSON.parse(txt); }catch(e){ throw new Error('BADJSON'); }
+    const opened = await Crypt.open(pkg, cfg.pass, saltFor());
+    if(!opened || !opened.lists) return null;
+    return migrate(opened);
+  }
+  async function remotePut(payload){
+    const url = endpoint();
+    if(!url) return;
+    const pkg = await Crypt.seal(payload, cfg.pass, saltFor());
+    const r = await withTimeout(fetch(url, {method:'PUT', headers:headers(), body:JSON.stringify(pkg)}), 15000);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+  }
+
+  async function createLocker(){
+    const r = await withTimeout(fetch(JB, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({iz:1, enc:0, body:null})
+    }), 15000);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const loc = r.headers.get('Location') || r.headers.get('location') ||
+                r.headers.get('X-Location') || '';
+    const id = loc ? loc.split('/').filter(Boolean).pop() : '';
+    if(!id) throw new Error('NOID');
+    return id;
+  }
+
+  function paint(){
+    const dot = $('#syncDot'), label = $('#syncLabel');
+    if(!dot) return;
+    dot.classList.remove('on','busy','err');
+    if(busy){ dot.classList.add('busy'); label.textContent = 'SYNCING…'; return; }
+    if(cfg.mode === 'off'){ label.textContent = 'SYNC OFF'; return; }
+    if(lastErr){ dot.classList.add('err'); label.textContent = 'SYNC ISSUE'; return; }
+    dot.classList.add('on');
+    label.textContent = lastOk
+      ? 'SYNCED ' + new Date(lastOk).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+      : 'SYNC ON';
+  }
+
+  function log(msg){ const el = $('#syncLog'); if(el) el.textContent = msg; }
+
+  function friendly(e){
+    const m = String(e && e.message || e);
+    if(m === 'BADPASS')  return 'That passphrase does not match the copy in the cloud.';
+    if(m === 'NEEDPASS') return 'The cloud copy is encrypted. Enter its passphrase.';
+    if(m === 'NOCRYPTO') return 'This browser will not encrypt over an insecure connection. Serve the page over https.';
+    if(m === 'TIMEOUT')  return 'The cloud did not answer in time. Your work is safe on this device.';
+    if(m === 'NOID')     return 'The locker service did not hand back an ID. Create one at jsonblob.com and paste it here.';
+    if(m === 'BADJSON')  return 'The cloud returned something that is not readable JSON.';
+    if(m.indexOf('HTTP 404') === 0) return 'Nothing at that address yet.';
+    if(m.indexOf('HTTP') === 0)     return 'The cloud answered with ' + m + '.';
+    return 'Could not reach the cloud. Your work is safe on this device.';
+  }
+
+  return {
+    get cfg(){ return cfg; },
+    set(next){
+      cfg = Object.assign({mode:'off'}, next);
+      Store.cfgWrite(cfg);
+      lastErr = ''; paint();
+    },
+    createLocker,
+    paint, log, friendly,
+    code(){
+      if(cfg.mode === 'off') return '';
+      const packed = {m:cfg.mode, i:cfg.blobId||'', u:cfg.url||'', n:cfg.hName||'', h:cfg.hValue||'', p:cfg.pass||''};
+      try{
+        return 'IZ1-' + btoa(unescape(encodeURIComponent(JSON.stringify(packed))))
+          .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      }catch(e){ return ''; }
+    },
+    decode(str){
+      if(!str) return null;
+      const raw = String(str).trim();
+      if(raw.indexOf('IZ1-') !== 0) return null;
+      try{
+        let b = raw.slice(4).replace(/-/g,'+').replace(/_/g,'/');
+        while(b.length % 4) b += '=';
+        const o = JSON.parse(decodeURIComponent(escape(atob(b))));
+        return {mode:o.m, blobId:o.i, url:o.u, hName:o.n, hValue:o.h, pass:o.p};
+      }catch(e){ return null; }
+    },
+
+    /* pull -> merge -> render -> push. Safe to call whenever. */
+    async run(reason){
+      if(cfg.mode === 'off' || busy) return false;
+      if(!navigator.onLine){ lastErr = 'offline'; paint(); return false; }
+      busy = true; lastErr = ''; paint();
+      try{
+        const remote = await remoteGet();
+        if(remote){
+          const merged = merge(state, remote);
+          const changed = JSON.stringify(stripVolatile(merged)) !== JSON.stringify(stripVolatile(state));
+          if(changed){
+            state = merged;
+            Store.write(state);
+            renderAll();
+            if(reason !== 'auto') toast('PULLED FROM CLOUD ✓');
+          }
+        }
+        await remotePut(state);
+        lastOk = now(); lastErr = '';
+        log('Last synced ' + new Date(lastOk).toLocaleString() + '.');
+        return true;
+      }catch(e){
+        lastErr = String(e && e.message || e);
+        log(friendly(e));
+        if(reason === 'manual') toast('SYNC FAILED', {bad:true});
+        return false;
+      }finally{
+        busy = false; paint();
+      }
+    },
+    /* one-way: take the cloud's word for it, merged with what's local */
+    async pullOnly(){
+      if(cfg.mode === 'off'){ toast('TURN SYNC ON FIRST', {bad:true}); return; }
+      busy = true; paint();
+      try{
+        const remote = await remoteGet();
+        if(!remote){ log('Nothing stored in the cloud yet.'); toast('CLOUD IS EMPTY'); return; }
+        state = merge(state, remote);
+        Store.write(state);
+        renderAll();
+        lastOk = now(); lastErr = '';
+        log('Pulled ' + new Date(lastOk).toLocaleString() + '.');
+        toast('PULLED FROM CLOUD ✓');
+      }catch(e){
+        lastErr = String(e && e.message || e);
+        log(friendly(e));
+        toast('COULD NOT PULL', {bad:true});
+      }finally{ busy = false; paint(); }
+    }
+  };
+})();
+/* savedAt moves on every write and would make every comparison look changed */
+function stripVolatile(s){ const c = JSON.parse(JSON.stringify(s)); delete c.savedAt; return c; }
+
+/* ==========================================================================
+   7. VERSES
+   ======================================================================== */
+const VERSES = [
+ {t:"Whatever you do, work at it with all your heart, as working for the Lord, not for human masters.",r:"Colossians 3:23"},
+ {t:"Commit to the LORD whatever you do, and he will establish your plans.",r:"Proverbs 16:3"},
+ {t:"Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.",r:"Galatians 6:9"},
+ {t:"Always give yourselves fully to the work of the Lord, because you know that your labor in the Lord is not in vain.",r:"1 Corinthians 15:58"},
+ {t:"The plans of the diligent lead to profit as surely as haste leads to poverty.",r:"Proverbs 21:5"},
+ {t:"I can do all this through him who gives me strength.",r:"Philippians 4:13"},
+ {t:"A sluggard's appetite is never filled, but the desires of the diligent are fully satisfied.",r:"Proverbs 13:4"},
+ {t:"For the Spirit God gave us does not make us timid, but gives us power, love and self-discipline.",r:"2 Timothy 1:7"},
+ {t:"Whatever your hand finds to do, do it with all your might.",r:"Ecclesiastes 9:10"},
+ {t:"But seek first his kingdom and his righteousness, and all these things will be given to you as well.",r:"Matthew 6:33"},
+ {t:"All hard work brings a profit, but mere talk leads only to poverty.",r:"Proverbs 14:23"},
+ {t:"Like a city whose walls are broken through is a person who lacks self-control.",r:"Proverbs 25:28"},
+ {t:"Whoever can be trusted with very little can also be trusted with much.",r:"Luke 16:10"},
+ {t:"May the favor of the Lord our God rest on us; establish the work of our hands for us — yes, establish the work of our hands.",r:"Psalm 90:17"},
+ {t:"Do you not know that in a race all the runners run, but only one gets the prize? Run in such a way as to get the prize.",r:"1 Corinthians 9:24"},
+ {t:"And let us run with perseverance the race marked out for us.",r:"Hebrews 12:1"},
+ {t:"But those who hope in the LORD will renew their strength. They will soar on wings like eagles; they will run and not grow weary.",r:"Isaiah 40:31"},
+ {t:"You will eat the fruit of your labor; blessings and prosperity will be yours.",r:"Psalm 128:2"},
+ {t:"Since you know that you will receive an inheritance from the Lord as a reward. It is the Lord Christ you are serving.",r:"Colossians 3:24"},
+ {t:"Be strong and courageous. Do not be afraid; do not be discouraged, for the LORD your God will be with you wherever you go.",r:"Joshua 1:9"}
+ ,{t:"Be alert, stand firm in the faith, be courageous, be strong.",r:"1 Corinthians 16:13"}
+ ,{t:"What, then, are we to say about these things? If God is for us, who is against us?",r:"Romans 8:31"}
+ ,{t:"The LORD is my strength and my shield; my heart trusts in him, and I am helped. Therefore my heart celebrates, and I give thanks to him with my song.",r:"Psalm 28:7"}
+ ,{t:"Trust in the LORD with all your heart, and do not rely on your own understanding; in all your ways know him, and he will make your paths straight.",r:"Proverbs 3:5-6"}
+ ,{t:"God is our refuge and strength, a helper who is always found in times of trouble.",r:"Psalm 46:1"}
+ ,{t:"Be strong and courageous; don't be terrified or afraid of them. For the LORD your God is the one who will go with you; he will not leave you or abandon you.",r:"Deuteronomy 31:6"}
+ ,{t:"Blessed is the one who endures trials because, when he has stood the test, he will receive the crown of life that God has promised to those who love him.",r:"James 1:12"}
+ ,{t:"And not only that, but we also boast in our afflictions, because we know that affliction produces endurance, endurance produces proven character, and proven character produces hope.",r:"Romans 5:3-4"}
+ ,{t:"God\u2014he clothes me with strength and makes my way perfect. He makes my feet like the feet of a deer and sets me securely on the heights.",r:"Psalm 18:32-33"}
+ ,{t:"The LORD is my light and my salvation\u2014whom should I fear? The LORD is the stronghold of my life\u2014whom should I dread?",r:"Psalm 27:1"}
+ ,{t:"Finally, be strengthened by the Lord and by his vast strength.",r:"Ephesians 6:10"}
+ ,{t:"My flesh and my heart may fail, but God is the strength of my heart, my portion forever.",r:"Psalm 73:26"}
+ ,{t:"So don't throw away your confidence, which has a great reward. For you need endurance, so that after you have done God's will, you may receive what was promised.",r:"Hebrews 10:35-36"}
+ ,{t:"Though a righteous person falls seven times, he will get up, but the wicked will stumble into ruin.",r:"Proverbs 24:16"}
+ ,{t:"Be strong, and let your heart be courageous, all you who put your hope in the LORD.",r:"Psalm 31:24"}
+ ,{t:"Do not fear, for I am with you; do not be afraid, for I am your God. I will strengthen you; I will help you; I will hold on to you with my righteous right hand.",r:"Isaiah 41:10"}
+ ,{t:"The God of all grace, who called you to his eternal glory in Christ, will himself restore, establish, strengthen, and support you after you have suffered a little while.",r:"1 Peter 5:10"}
+ ,{t:"But as for you, brothers and sisters, do not grow weary in doing good.",r:"2 Thessalonians 3:13"}
+ ,{t:"Do not rejoice over me, my enemy! Though I have fallen, I will stand up; though I sit in darkness, the LORD will be my light.",r:"Micah 7:8"}
+ ,{t:"A person's steps are established by the LORD, and he takes pleasure in his way. Though he falls, he will not be overwhelmed, because the LORD supports him with his hand.",r:"Psalm 37:23-24"}
+ ,{t:"I have told you these things so that in me you may have peace. You will have suffering in this world. Be courageous! I have conquered the world.",r:"John 16:33"}
+ ,{t:"Do not lack diligence in zeal; be fervent in the Spirit; serve the Lord. Rejoice in hope; be patient in affliction; be persistent in prayer.",r:"Romans 12:11-12"}
+ ,{t:"The LORD is my strength and my song; he has become my salvation.",r:"Psalm 118:14"}
+ ,{t:"Your word is a lamp for my feet and a light on my path.",r:"Psalm 119:105"}
+ ,{t:"The righteous cry out, and the LORD hears, and rescues them from all their troubles.",r:"Psalm 34:17"}
+ ,{t:"The LORD is near the brokenhearted; he saves those crushed in spirit.",r:"Psalm 34:18"}
+ ,{t:"The LORD is good, a stronghold in a day of distress; he cares for those who take refuge in him.",r:"Nahum 1:7"}
+ ,{t:"On the day I called, you answered me; you increased strength within me.",r:"Psalm 138:3"}
+ ,{t:"But he said to me, 'My grace is sufficient for you, for my power is perfected in weakness.' Therefore, I will most gladly boast all the more about my weaknesses, so that Christ's power may reside in me.",r:"2 Corinthians 12:9"}
+ ,{t:"For he himself has said, 'I will never leave you or abandon you.' Therefore, we may boldly say, 'The Lord is my helper; I will not be afraid. What can man do to me?'",r:"Hebrews 13:5-6"}
+ ,{t:"Even when I go through the darkest valley, I fear no danger, for you are with me; your rod and your staff\u2014they comfort me.",r:"Psalm 23:4"}
+ ,{t:"Because of the LORD's faithful love we do not perish, for his mercies never end. They are new every morning; great is your faithfulness!",r:"Lamentations 3:22-23"}
+ ,{t:"Seek the LORD and his strength; seek his face always.",r:"1 Chronicles 16:11"}
+ ,{t:"I lift my eyes toward the mountains. Where will my help come from? My help comes from the LORD, the Maker of heaven and earth.",r:"Psalm 121:1-2"}
+ ,{t:"Now may the God of hope fill you with all joy and peace as you believe so that you may overflow with hope by the power of the Holy Spirit.",r:"Romans 15:13"}
+ ,{t:"He alone is my rock and my salvation, my stronghold; I will not be shaken. My salvation and glory depend on God, my strong rock. My refuge is in God.",r:"Psalm 62:6-7"}
+ ,{t:"We have this hope as an anchor for the soul, firm and secure. It enters the inner sanctuary behind the curtain.",r:"Hebrews 6:19"}
+ ,{t:"Jesus looked at them and said, 'With man this is impossible, but with God all things are possible.'",r:"Matthew 19:26"}
+ ,{t:"'For I know the plans I have for you'\u2014this is the LORD's declaration\u2014'plans for your well-being, not for disaster, to give you a future and a hope.'",r:"Jeremiah 29:11"}
+ ,{t:"No, in all these things we are more than conquerors through him who loved us.",r:"Romans 8:37"}
+ ,{t:"The one who lives under the protection of the Most High dwells in the shadow of the Almighty. I will say concerning the LORD, who is my refuge and my fortress, my God in whom I trust.",r:"Psalm 91:1-2"}
+ ,{t:"Therefore we do not give up. Even though our outer person is being destroyed, our inner person is being renewed day by day. For our momentary light affliction is producing for us an absolutely incomparable eternal weight of glory. So we do not focus on what is seen, but on what is unseen. For what is seen is temporary, but what is unseen is eternal.",r:"2 Corinthians 4:16-18"}
+ ,{t:"Commit your way to the LORD; trust in him, and he will act.",r:"Psalm 37:5"}
+ ,{t:"He will not fear bad news; his heart is confident, trusting in the LORD.",r:"Psalm 112:7"}
+ ,{t:"You will keep the mind that is dependent on you in perfect peace, for it is trusting in you.",r:"Isaiah 26:3"}
+ ,{t:"The LORD is near all who call out to him, all who call out to him with integrity.",r:"Psalm 145:18"}
+ ,{t:"'Not by strength or by might, but by my Spirit,' says the LORD of Armies.",r:"Zechariah 4:6"}
+ ,{t:"Cast your burden on the LORD, and he will sustain you; he will never allow the righteous to be shaken.",r:"Psalm 55:22"}
+ ,{t:"When you pass through the waters, I will be with you and the rivers will not overwhelm you. When you walk through the fire, you will not be scorched, and the flame will not burn you.",r:"Isaiah 43:2"}
+ ,{t:"The LORD is a refuge for the persecuted, a refuge in times of trouble. Those who know your name trust in you because you have not abandoned those who seek you, LORD.",r:"Psalm 9:9-10"}
+ ,{t:"Come to me, all of you who are weary and burdened, and I will give you rest.",r:"Matthew 11:28"}
+ ,{t:"Some take pride in chariots, and others in horses, but we take pride in the name of the LORD our God.",r:"Psalm 20:7"}
+ ,{t:"The salvation of the righteous is from the LORD, their refuge in a time of distress. The LORD helps and delivers them; he will deliver them from the wicked and will save them because they take refuge in him.",r:"Psalm 37:39-40"}
+ ,{t:"For the LORD God is a sun and shield. The LORD grants favor and honor; he does not withhold the good from those who live with integrity.",r:"Psalm 84:11"}
+ ,{t:"The name of the LORD is a strong tower; the righteous run to it and are protected.",r:"Proverbs 18:10"}
+ ,{t:"I am certain that I will see the LORD's goodness in the land of the living. Wait for the LORD; be strong, and let your heart be courageous. Wait for the LORD.",r:"Psalm 27:13-14"}
+ ,{t:"Indeed, God is my salvation; I will trust him and not be afraid, for the LORD, the LORD himself, is my strength and my song. He has become my salvation.",r:"Isaiah 12:2"}
+ ,{t:"'Because he has his heart set on me, I will deliver him; I will protect him because he knows my name. When he calls out to me, I will answer him; I will be with him in trouble. I will rescue him and give him honor. I will satisfy him with a long life and show him my salvation.'",r:"Psalm 91:14-16"}
+ ,{t:"Peace I leave with you. My peace I give to you. I do not give to you as the world gives. Don't let your heart be troubled or fearful.",r:"John 14:27"}
+ ,{t:"Now may the God who gives endurance and encouragement grant you to live in harmony with one another, according to Christ Jesus, so that you may glorify the God and Father of our Lord Jesus Christ with one mind and one voice.",r:"Romans 15:5-6"}
+ ,{t:"I am sure of this, that he who started a good work in you will carry it on to completion until the day of Christ Jesus.",r:"Philippians 1:6"}
+ ,{t:"I love you, LORD, my strength. The LORD is my rock, my fortress, and my deliverer, my God, my rock where I seek refuge. My shield, the horn of my salvation, my stronghold.",r:"Psalm 18:1-2"}
+ ,{t:"For the Lord GOD, the Holy One of Israel, has said: 'You will be delivered by returning and resting; your strength will lie in quiet confidence.'",r:"Isaiah 30:15"}
+ ,{t:"Therefore, let us approach the throne of grace with boldness, so that we may receive mercy and find grace to help us in time of need.",r:"Hebrews 4:16"}
+ ,{t:"We wait for the LORD; he is our help and shield. For our hearts rejoice in him because we trust in his holy name. May your faithful love rest on us, LORD, for we put our hope in you.",r:"Psalm 33:20-22"}
+ ,{t:"Consider it a great joy, my brothers and sisters, whenever you experience various trials, because you know that the testing of your faith produces endurance. And let endurance have its full effect, so that you may be mature and complete, lacking nothing.",r:"James 1:2-4"}
+ ,{t:"I waited patiently for the LORD, and he turned to me and heard my cry for help. He brought me up from a desolate pit, out of the muddy clay, and set my feet on a rock, making my steps secure. He put a new song in my mouth, a hymn of praise to our God. Many will see and fear, and they will trust in the LORD.",r:"Psalm 40:1-3"}
+ ,{t:"'No weapon formed against you will succeed, and you will refute any accusation raised against you in court. This is the heritage of the LORD's servants, and their vindication is from me.' This is the LORD's declaration.",r:"Isaiah 54:17"}
+ ,{t:"I always let the LORD guide me. Because he is at my right hand, I will not be shaken.",r:"Psalm 16:8"}
+ ,{t:"We know that all things work together for the good of those who love God, who are called according to his purpose.",r:"Romans 8:28"}
+ ,{t:"You rejoice in this, even though now for a short time, if necessary, you suffer grief in various trials so that the proven character of your faith\u2014more valuable than gold which, though perishable, is refined by fire\u2014may result in praise, glory, and honor at the revelation of Jesus Christ.",r:"1 Peter 1:6-7"}
+ ,{t:"This is my comfort in my affliction: Your promise has given me life.",r:"Psalm 119:50"}
+ ,{t:"For the LORD your God is the one who goes with you to fight for you against your enemies to give you victory.",r:"Deuteronomy 20:4"}
+ ,{t:"If I say, 'My foot is slipping,' your faithful love will support me, LORD. When I am filled with cares, your comfort brings me joy.",r:"Psalm 94:18-19"}
+ ,{t:"'I am the vine; you are the branches. The one who remains in me and I in him produces much fruit, because you can do nothing without me.'",r:"John 15:5"}
+ ,{t:"When I am afraid, I will trust in you. In God, whose word I praise, in God I trust; I will not be afraid. What can mere humans do to me?",r:"Psalm 56:3-4"}
+ ,{t:"The LORD will always lead you, satisfy you in a parched land, and strengthen your bones. You will be like a watered garden and like a spring whose water never runs dry.",r:"Isaiah 58:11"}
+ ,{t:"For we have become participants in Christ if we hold firmly until the end the reality that we had at the start.",r:"Hebrews 3:14"}
+ ,{t:"With you I can attack a barricade, and with my God I can leap over a wall.",r:"Psalm 18:29"}
+ ,{t:"'To the one who conquers I will give the right to sit with me on my throne, just as I also conquered and sat down with my Father on his throne.'",r:"Revelation 3:21"}
+];
+
+/* ==========================================================================
+   8. RENDER
+   --------------------------------------------------------------------------
+   Keyed reconcile: rows are matched by id and only the properties that
+   actually changed get written. The old build cleared innerHTML and rebuilt
+   every row on every checkbox click, which restarted animations, dropped
+   scroll position and threw away the browser's layout work.
+   ======================================================================== */
+const EMPTY_MSG = {
+  general:'Nothing here yet. Add the small stuff.',
+  work:'No work tasks. Enjoy it while it lasts.',
+  longterm:'Nothing long-term yet. Plant a seed.',
+  fountain:'The fountain is quiet. Toss in a hope.',
+  missions:'No missions yet. What are you building toward?',
+  goals:'No daily goals yet. Pick one habit to start.'
+};
+const rowCache = {};   /* list -> Map(id -> element) */
+LISTS.forEach(k => rowCache[k] = new Map());
+
+function buildRow(list, it){
+  const d = document.createElement('div');
+  d.className = 'item';
+  d.dataset.id = it.id;
+  d.innerHTML = '<button class="box" aria-label="Mark done"></button>' +
+                '<span class="txt" title="Click to edit"></span>' +
+                '<button class="del" aria-label="Delete">✕</button>';
+  const txtEl = d.querySelector('.txt');
+  d.querySelector('.box').onclick = () => toggleItem(list, it.id, d);
+  d.querySelector('.del').onclick = () => removeItem(list, it.id, d);
+  txtEl.onclick = () => beginEdit(list, it.id, d);
+  return d;
+}
+
+function render(list){
+  if(list === 'three'){ renderThree(); return; }
+  const host = document.getElementById('items-'+list);
+  if(!host) return;
+  const arr  = live(list).slice().sort((a,b) => (a.ord-b.ord) || (a.id < b.id ? -1 : 1));
+  const hide = !!state.meta.hideDone[list];
+  const doneCount = arr.filter(i => i.done).length;
+
+  const hb = document.querySelector('[data-hide="'+list+'"]');
+  if(hb){
+    hb.textContent = hide ? 'SHOW DONE' : 'HIDE DONE';
+    hb.classList.toggle('on', hide);
+    hb.style.visibility = doneCount ? '' : 'hidden';
+  }
+
+  const visible = hide ? arr.filter(i => !i.done) : arr;
+  const cache = rowCache[list];
+  const seen = new Set();
+  let cursor = null;
+
+  for(const it of visible){
+    seen.add(it.id);
+    let el = cache.get(it.id);
+    if(!el || !el.isConnected){
+      el = buildRow(list, it);
+      cache.set(it.id, el);
+      el.classList.add('entering');
+      setTimeout(() => el.classList.remove('entering'), 300);
+    }
+    el.classList.remove('leaving');
+    const wantDone = !!it.done;
+    if(el.classList.contains('done') !== wantDone) el.classList.toggle('done', wantDone);
+    const span = el.querySelector('.txt');
+    if(span && span.textContent !== it.txt) span.textContent = it.txt;
+    /* place it after the previous row without touching anything already correct */
+    const next = cursor ? cursor.nextSibling : host.firstChild;
+    if(next !== el) host.insertBefore(el, next);
+    cursor = el;
+  }
+  /* drop rows that no longer belong */
+  cache.forEach((el,id) => {
+    if(!seen.has(id)){ if(el.isConnected) el.remove(); cache.delete(id); }
+  });
+  /* trailing furniture: empty state / hidden-count note */
+  while(cursor ? cursor.nextSibling : host.firstChild){
+    host.removeChild(cursor ? cursor.nextSibling : host.firstChild);
+  }
+  if(!arr.length){
+    const d = document.createElement('div');
+    d.className = 'empty'; d.textContent = EMPTY_MSG[list] || 'Nothing here yet.';
+    host.appendChild(d);
+  } else if(hide && doneCount){
+    const n = document.createElement('div');
+    n.className = 'hidden-note';
+    n.textContent = '✓ '+doneCount+' DONE HIDDEN — CLICK TO SHOW';
+    n.onclick = () => { state.meta.hideDone[list] = false; markMeta('hideDone.'+list); render(list); };
+    host.appendChild(n);
+  }
+  updateMeta(list);
+}
+
+function updateMeta(list){
+  const arr = live(list);
+  const done = arr.filter(i => i.done).length;
+  const total = list === 'three' ? 3 : arr.length;
+  const badge = document.getElementById('badge-'+list);
+  const won = list === 'three' && arr.length === 3 && done === 3;
+  if(badge) badge.innerHTML = won ? 'DAY WON' : '<b>'+done+'</b>/'+total;
+  if(list === 'three'){
+    const card = document.querySelector('.t-three .card');
+    if(card) card.classList.toggle('won', won);
+  }
+  const prog = document.getElementById('prog-'+list);
+  if(prog) prog.style.transform = 'scaleX(' + (total ? done/total : 0) + ')';
+  const c = document.getElementById('count-'+list);
+  if(c) c.textContent = arr.length ? done+'/'+arr.length+' DONE' : 'EMPTY';
+}
+
+/* ---- Today's Three ----------------------------------------------------- */
+function renderThree(){
+  const wrap = $('#slots-three');
+  if(!wrap) return;
+  const arr = live('three').slice().sort((a,b) => (a.ord-b.ord) || (a.id < b.id ? -1 : 1));
+  const active = document.activeElement;
+  const keepFocus = active && wrap.contains(active) ? Array.prototype.indexOf.call(wrap.children, active.closest('.slot')) : -1;
+
+  wrap.textContent = '';
+  for(let i=0;i<3;i++){
+    const it = arr[i];
+    const s = document.createElement('div');
+    if(it){
+      s.className = 'slot filled' + (it.done ? ' done' : '');
+      s.innerHTML = '<div class="n">0'+(i+1)+'</div><button class="box" aria-label="Mark done"></button>' +
+                    '<div class="txt" title="Click to edit"></div><button class="del" aria-label="Delete">✕</button>';
+      s.querySelector('.txt').textContent = it.txt;
+      s.querySelector('.box').onclick = () => toggleItem('three', it.id);
+      s.querySelector('.del').onclick = () => removeItem('three', it.id, s);
+      s.querySelector('.txt').onclick = () => {
+        if(it.done) return;
+        editInPlace(s.querySelector('.txt'), it.txt, 120, v => {
+          const cur = byId('three', it.id);
+          if(cur && v){ cur.txt = v; cur.ut = now(); touch(); }
+          renderThree();
+        }, () => renderThree());
+      };
+    } else {
+      s.className = 'slot';
+      s.innerHTML = '<div class="n">0'+(i+1)+'</div>' +
+                    '<input placeholder="What has to happen today?" maxlength="120" aria-label="Today\'s priority '+(i+1)+'">' +
+                    '<span class="hint">ENTER ↵</span>';
+      const inp = s.querySelector('input');
+      s.addEventListener('click', e => { if(e.target !== inp) inp.focus(); });
+      /* Enter used to commit and then blur would commit the same text a second
+         time. One latch, one entry. */
+      let committed = false;
+      const commit = focusNext => {
+        if(committed) return;
+        const v = inp.value.trim();
+        if(!v) return;
+        committed = true;
+        addItem('three', v);
+        renderThree();
+        if(focusNext){
+          const nxt = wrap.querySelector('.slot:not(.filled) input');
+          if(nxt) nxt.focus();
+        }
+      };
+      inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); commit(true); } });
+      inp.addEventListener('blur', () => commit(false));
+    }
+    wrap.appendChild(s);
+  }
+  if(keepFocus > -1 && !document.activeElement.matches('input')){
+    const slot = wrap.children[keepFocus];
+    const inp = slot && slot.querySelector('input');
+    if(inp) inp.focus();
+  }
+  updateMeta('three');
+}
+
+/* shared inline editor for both row shapes */
+function editInPlace(el, value, maxLen, onCommit, onCancel){
+  const inp = document.createElement('input');
+  inp.className = 'edit';
+  inp.value = value;
+  inp.maxLength = maxLen;
+  inp.setAttribute('aria-label','Edit task');
+  el.replaceWith(inp);
+  inp.focus();
+  inp.setSelectionRange(inp.value.length, inp.value.length);
+  let settled = false;
+  const done = ok => {
+    if(settled) return; settled = true;
+    if(ok) onCommit(inp.value.trim()); else onCancel();
+  };
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); done(true); }
+    else if(e.key === 'Escape'){ e.preventDefault(); done(false); }
+  });
+  inp.addEventListener('blur', () => done(true));
+}
+function beginEdit(list, id, rowEl){
+  const it = byId(list, id);
+  if(!it || it.done) return;
+  const span = rowEl.querySelector('.txt');
+  if(!span) return;
+  editInPlace(span, it.txt, 400, v => {
+    const cur = byId(list, id);
+    if(cur && v){ cur.txt = v; cur.ut = now(); touch(); }
+    rowCache[list].delete(id);
+    render(list);
+  }, () => { rowCache[list].delete(id); render(list); });
+}
+
+/* ---- mutations --------------------------------------------------------- */
+function byId(list, id){ return state.lists[list].find(i => i.id === id && !i.del); }
+
+function addItem(list, txt){
+  state.lists[list].push({ id:uid(), txt:txt.slice(0,400), done:false, ord:maxOrd(list)+1, ut:now(), del:0 });
+  touch(); refresh();
+}
+function toggleItem(list, id, rowEl){
+  const it = byId(list, id);
+  if(!it) return;
+  it.done = !it.done; it.ut = now();
+  touch(); updateMeta(list); refresh();
+  if(rowEl) rowEl.classList.toggle('done', it.done);
+  else renderThree();
+  if(it.done && state.meta.hideDone[list] && rowEl){
+    setTimeout(() => { rowEl.classList.add('leaving'); setTimeout(() => render(list), 230); }, 340);
+  }
+}
+function removeItem(list, id, rowEl){
+  const it = byId(list, id);
+  if(!it) return;
+  const snapshot = { txt:it.txt, done:it.done, ord:it.ord };
+  const finish = () => {
+    it.del = now(); it.ut = now(); it.txt = '';
+    touch();
+    if(list === 'three') renderThree(); else { rowCache[list].delete(id); render(list); }
+    refresh();
+    toast('DELETED', { action:'UNDO', onAction(){
+      it.del = 0; it.ut = now(); it.txt = snapshot.txt; it.done = snapshot.done; it.ord = snapshot.ord;
+      touch();
+      if(list === 'three') renderThree(); else render(list);
+      refresh();
+    }});
+  };
+  if(rowEl){ rowEl.classList.add('leaving'); setTimeout(finish, 210); } else finish();
+}
+function clearList(list){
+  const victims = live(list);
+  if(!victims.length) return;
+  const snap = victims.map(i => ({id:i.id, txt:i.txt, done:i.done, ord:i.ord}));
+  victims.forEach(i => { i.del = now(); i.ut = now(); i.txt = ''; });
+  touch(); rowCache[list].clear(); render(list); refresh();
+  toast('CLEARED '+snap.length+' ITEM'+(snap.length===1?'':'S'), { action:'UNDO', onAction(){
+    snap.forEach(s => { const it = state.lists[list].find(x => x.id === s.id);
+      if(it){ it.del = 0; it.ut = now(); it.txt = s.txt; it.done = s.done; it.ord = s.ord; } });
+    touch(); render(list); refresh();
+  }});
+}
+function sweepDone(list){
+  const victims = live(list).filter(i => i.done);
+  if(!victims.length){ toast('NOTHING DONE YET'); return; }
+  const snap = victims.map(i => ({id:i.id, txt:i.txt, ord:i.ord}));
+  victims.forEach(i => { i.del = now(); i.ut = now(); i.txt = ''; });
+  touch(); render(list); refresh();
+  toast('SWEPT '+snap.length, { action:'UNDO', onAction(){
+    snap.forEach(s => { const it = state.lists[list].find(x => x.id === s.id);
+      if(it){ it.del = 0; it.ut = now(); it.txt = s.txt; it.done = true; it.ord = s.ord; } });
+    touch(); render(list); refresh();
+  }});
+}
+
+/* ---- headline percentage ---------------------------------------------- */
+let pctShown = 0, pctTarget = 0, pctJob = null;
+function refresh(){
+  const all  = live('three').concat(live('general'), live('work'));
+  const done = all.filter(i => i.done).length;
+  pctTarget = all.length ? Math.round(done/all.length*100) : 0;
+  $('#statDetail').textContent = done+' of '+all.length+' tasks done';
+  if(!pctJob){
+    const el = $('#statPct');
+    pctJob = dt => {
+      const step = (pctTarget - pctShown) * Math.min(1, dt/140);
+      pctShown += Math.abs(step) < .5 ? (pctTarget - pctShown) : step;
+      el.textContent = Math.round(pctShown)+'%';
+      if(Math.abs(pctTarget - pctShown) < .5){
+        pctShown = pctTarget; el.textContent = pctTarget+'%';
+        pctJob = null; return false;
+      }
+      return true;
+    };
+    Ticker.add(pctJob);
+  } else Ticker.add(pctJob);
+}
+function renderAll(){
+  LISTS.forEach(k => rowCache[k].clear());
+  LISTS.forEach(render);
+  refresh();
+  renderConvos(); renderCal();
+}
+
+/* ==========================================================================
+   9. CLOCK — self-correcting, and asleep when you can't see it
+   ======================================================================== */
+const DAYS  = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const MONTHS= ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+let lastDateStr = '', lastGreet = '', clockTimer = 0;
+function tick(){
+  const n = new Date();
+  const ds = DAYS[n.getDay()]+', '+MONTHS[n.getMonth()]+' '+n.getDate();
+  if(ds !== lastDateStr){ $('#dateStr').textContent = ds; lastDateStr = ds; rollDayIfNeeded(); }
+  $('#clock').textContent = n.toTimeString().slice(0,8);
+  const h = n.getHours();
+  const g = h<5 ? 'LATE SHIFT · LOCK IN' : h<12 ? 'MORNING SESSION · SET THE THREE'
+          : h<17 ? 'AFTERNOON PUSH · STAY ON IT' : 'EVENING BLOCK · FINISH STRONG';
+  if(g !== lastGreet){ $('#greeting').textContent = g; lastGreet = g; }
+  clearTimeout(clockTimer);
+  clockTimer = setTimeout(tick, 1000 - (Date.now() % 1000) + 8);
+}
+/* Daily goals used to only reset if you happened to reload after midnight. */
+function rollDayIfNeeded(){
+  const key = todayKey();
+  if(state.meta.goalsDate === key) return;
+  let changed = false;
+  live('goals').forEach(i => { if(i.done){ i.done = false; i.ut = now(); changed = true; } });
+  state.meta.goalsDate = key;
+  markMeta('goalsDate');
+  if(changed){ render('goals'); refresh(); }
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ tick(); } });
+
+/* ==========================================================================
+   10. VERSE CYCLE — removed
+   The scripture banner was taken out of the dashboard. These stubs stay so any
+   older saved state that still carries a verse index/hidden flag loads without
+   error; they simply do nothing.
+   ======================================================================== */
+let verseJob = null;
+function showVerse(){}
+function nextVerse(){}
+function startVerseLoop(){}
+function applyVerseVisibility(){}
+function bindVerse(){}
+
+/* ==========================================================================
+   11. GLASS: tilt spring + specular sheen
+   --------------------------------------------------------------------------
+   Every pointermove used to call getBoundingClientRect() (a forced layout) and
+   then write two custom properties into a blurred, blend-moded gradient (a
+   style recalc plus a full repaint). At 120 pointer events a second that is
+   what made the light drag behind the cursor. Now: rects are measured once and
+   cached, pointer events only store two numbers, and the frame loop writes
+   nothing but transforms.
+   ======================================================================== */
+(() => {
+  if(!FINE_POINTER || REDUCED) return;
+  const MAX = 10;
+  const panes = [];
+  let job = null;
+
+  function measureAll(){ panes.forEach(p => { p.rect = p.tilt.getBoundingClientRect(); }); }
+
+  function ensureJob(){
+    if(job) return;
+    job = () => {
+      let awake = false;
+      for(const p of panes){
+        const k = .16, damp = .68;
+        p.vx = (p.vx + (p.tx - p.cx)*k) * damp;
+        p.vy = (p.vy + (p.ty - p.cy)*k) * damp;
+        p.cx += p.vx; p.cy += p.vy;
+        p.lift += (p.tlift - p.lift) * .16;
+
+        const still = Math.abs(p.vx) < .0015 && Math.abs(p.vy) < .0015 &&
+                      Math.abs(p.tx - p.cx) < .0015 && Math.abs(p.ty - p.cy) < .0015 &&
+                      Math.abs(p.tlift - p.lift) < .05;
+
+        if(!still || p.wasMoving){
+          p.card.style.transform =
+            'rotateX(' + p.cy.toFixed(3) + 'deg) rotateY(' + p.cx.toFixed(3) + 'deg) translateZ(' + p.lift.toFixed(2) + 'px)';
+        }
+        if(p.glareDirty){
+          p.glare.style.transform = 'translate3d(' + p.gx.toFixed(1) + 'px,' + p.gy.toFixed(1) + 'px,0)';
+          p.glareDirty = false;
+        }
+        if(still){
+          if(p.wasMoving && !p.tx && !p.ty && !p.tlift){
+            p.cx = p.cy = p.lift = p.vx = p.vy = 0;
+            p.card.style.transform = '';
+            p.tilt.classList.remove('live');
+          }
+          p.wasMoving = false;
+        } else { awake = true; p.wasMoving = true; }
+      }
+      if(!awake){ job = null; return false; }
+      return true;
+    };
+    Ticker.add(job);
+  }
+
+  $$('.grid .tilt').forEach(tilt => {
+    const card = tilt.querySelector('.card');
+    if(!card) return;
+    let glare = card.querySelector('.glare');
+    if(!glare){ glare = document.createElement('i'); glare.className = 'glare'; card.appendChild(glare); }
+
+    const p = { tilt, card, glare, rect:null,
+                cx:0, cy:0, tx:0, ty:0, vx:0, vy:0, lift:0, tlift:0,
+                gx:0, gy:0, glareDirty:false, wasMoving:false };
+    panes.push(p);
+
+    tilt.addEventListener('pointerenter', () => {
+      p.rect = tilt.getBoundingClientRect();
+      tilt.classList.add('live');
+      glare.style.opacity = '1';
+    }, {passive:true});
+
+    tilt.addEventListener('pointermove', e => {
+      const r = p.rect || (p.rect = tilt.getBoundingClientRect());
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top)  / r.height;
+      p.tx =  (px - .5) * MAX * 2;
+      p.ty = -(py - .5) * MAX * 2;
+      p.tlift = 26;
+      p.gx = e.clientX - r.left;
+      p.gy = e.clientY - r.top;
+      p.glareDirty = true;
+      ensureJob();
+    }, {passive:true});
+
+    tilt.addEventListener('pointerleave', () => {
+      p.tx = 0; p.ty = 0; p.tlift = 0;
+      p.vx += (Math.random()-.5) * 1.4;
+      p.vy += (Math.random()-.5) * 1.4;
+      glare.style.opacity = '0';
+      ensureJob();
+    }, {passive:true});
+  });
+
+  /* rects only change when the layout does */
+  let rT = 0;
+  const remeasure = () => { clearTimeout(rT); rT = setTimeout(measureAll, 120); };
+  window.addEventListener('resize', remeasure, {passive:true});
+  window.addEventListener('scroll', remeasure, {passive:true});
+  if(window.ResizeObserver){
+    const ro = new ResizeObserver(remeasure);
+    const grid = document.querySelector('.grid');
+    if(grid) ro.observe(grid);
+  }
+})();
+
+/* entrance: transform and opacity only. The original also animated a 9px
+   blur filter on five large panes, which is the single most expensive thing
+   you can ask a compositor to do. */
+function explodeIn(){
+  const list = $$('.grid .tilt');
+  if(!list.length) return;
+  /* On a phone the tiles are a single stacked column, so flying them in from
+     off-screen buys nothing, briefly widens the scroll area, and spends frames
+     on the device least able to afford them. */
+  if(REDUCED || !FINE_POINTER || window.innerWidth <= 1100){
+    list.forEach(t => { t.style.opacity = '1'; t.style.transform = 'none'; });
+    return;
+  }
+  list.forEach(t => {
+    const ang = Math.random()*Math.PI*2;
+    const dist = 420 + Math.random()*320;
+    t.style.transition = 'none';
+    t.style.opacity = '0';
+    t.style.transform =
+      'translate3d('+(Math.cos(ang)*dist).toFixed(0)+'px,'+(Math.sin(ang)*dist*.7).toFixed(0)+'px,'+(-500-Math.random()*400).toFixed(0)+'px) ' +
+      'rotateX('+((Math.random()-.5)*90).toFixed(1)+'deg) rotateY('+((Math.random()-.5)*90).toFixed(1)+'deg) scale(.68)';
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    list.forEach((t,i) => {
+      const delay = 60 + i*90;
+      t.style.transition = 'transform 1.05s cubic-bezier(.16,.86,.26,1) '+delay+'ms, opacity .7s cubic-bezier(.3,.9,.4,1) '+delay+'ms';
+      t.style.opacity = '1';
+      t.style.transform = 'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) scale(1)';
+    });
+    setTimeout(() => list.forEach(t => { t.style.transition = ''; t.style.transform = ''; }),
+               60 + (list.length-1)*90 + 1150);
+  }));
+}
+
+/* ==========================================================================
+   11½. CONVERSATIONS + CALENDAR
+   --------------------------------------------------------------------------
+   Records of who said what, promises turned into dated tasks, and a plain
+   calendar showing when it's all owed. Everything lives inside state.meta
+   under 'cv.<id>' (conversations) and 'ct.<id>' (tasks) keys, so the
+   existing save, backup, export and per-key sync merge carry it with no
+   schema change and no risk to the lists.
+   ======================================================================== */
+const CV_MAX_TURNS = 400, CV_MAX_PASTE = 24000;
+let cvSel = '', cvOpenForm = -1, calCur = null, calSelDay = '';
+
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS3 = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MON3  = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function today0(){ const d = new Date(); d.setHours(0,0,0,0); return d; }
+function dkey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dparse(k){ const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(k||''); return m ? new Date(+m[1],+m[2]-1,+m[3]) : null; }
+function fmtDue(k){ const d = dparse(k); return d ? DAYS3[d.getDay()]+' '+MON3[d.getMonth()]+' '+d.getDate() : ''; }
+
+/* ---- storage (rides on state.meta + markMeta) --------------------------- */
+function cvAll(){
+  const out = [];
+  for(const k in state.meta){
+    if(k.lastIndexOf('cv.',0) === 0){
+      const v = state.meta[k];
+      if(v && v.id && Array.isArray(v.turns)) out.push(v);
+    }
+  }
+  return out.sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || (b.ut||0)-(a.ut||0));
+}
+function cvGet(id){ const v = state.meta['cv.'+id]; return (v && v.id) ? v : null; }
+function cvPut(rec){ rec.ut = now(); state.meta['cv.'+rec.id] = rec; markMeta('cv.'+rec.id); }
+function ctAll(){
+  const out = [];
+  for(const k in state.meta){
+    if(k.lastIndexOf('ct.',0) === 0){
+      const v = state.meta[k];
+      if(v && v.id && typeof v.txt === 'string') out.push(v);
+    }
+  }
+  return out;
+}
+function ctPut(rec){ rec.ut = now(); state.meta['ct.'+rec.id] = rec; markMeta('ct.'+rec.id); }
+
+/* ---- reading the pasted words ------------------------------------------ */
+/* "you have to / don't forget / by Friday" — the lines that carry homework */
+function isAction(s){
+  const t = String(s).trim();
+  return /\b(need(?:s)? to|have to|has to|must\b|remember to|don'?t forget|be sure to|make sure|due\b|deadline|homework|assignment\b|sign up|turn in|follow up|by (?:sun|mon|tue|wed|thu|fri|sat|tomorrow|next\b))/i.test(t)
+      || /^(?:please\s+)?(?:read|pray|call|email|text|bring|send|finish|prepare|practice|memori[sz]e|write|study|schedule|register|submit|review|invite|visit|plan)\b/i.test(t);
+}
+/* best-effort due date pulled out of a sentence; always editable after */
+function guessDue(s){
+  s = String(s).toLowerCase();
+  const d0 = today0();
+  const add = n => { const d = new Date(d0); d.setDate(d.getDate()+n); return dkey(d); };
+  if(/\btoday\b|\btonight\b/.test(s)) return add(0);
+  if(/\btomorrow\b/.test(s)) return add(1);
+  let m = s.match(/\bin (\d{1,2}) days?\b/);  if(m) return add(+m[1]);
+  m = s.match(/\bin (\d{1,2}) weeks?\b/);     if(m) return add(+m[1]*7);
+  m = s.match(/\b(?:by |before |on |this |next )?(sun|mon|tue|wed|thu|fri|sat)[a-z]*day\b/);
+  if(m){
+    const idx = ['sun','mon','tue','wed','thu','fri','sat'].indexOf(m[1]);
+    let diff = (idx - d0.getDay() + 7) % 7;
+    if(diff === 0) diff = 7;
+    return add(diff);
+  }
+  m = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?\b/);
+  if(m){
+    const mo = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[1]);
+    const d = new Date(d0.getFullYear(), mo, +m[2]);
+    if(d < d0) d.setFullYear(d.getFullYear()+1);
+    return dkey(d);
+  }
+  m = s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if(m){
+    let y = m[3] ? +m[3] : d0.getFullYear();
+    if(y < 100) y += 2000;
+    const d = new Date(y, +m[1]-1, +m[2]);
+    if(!m[3] && d < d0) d.setFullYear(y+1);
+    if(!isNaN(d)) return dkey(d);
+  }
+  return '';
+}
+/* "Helen: …" / "Me: …" lines split into speakers; plain notes become boxes */
+function parseTranscript(raw){
+  const lines = String(raw||'').slice(0, CV_MAX_PASTE).split(/\r?\n/);
+  const labRe = /^([A-Za-z][A-Za-z .'’-]{0,28}?)\s*:\s*(.+)$/;
+  const meRe  = /^(me|i|you|self|myself)$/i;
+  let labeled = false;
+  for(const ln of lines){ if(labRe.test(ln.trim())){ labeled = true; break; } }
+  const turns = []; let theirName = '';
+  for(let ln of lines){
+    ln = ln.trim();
+    if(!ln) continue;
+    const m = ln.match(labRe);
+    if(m && labeled){
+      const name = m[1].trim();
+      const sp = meRe.test(name) ? 'me' : 'them';
+      if(sp === 'them' && !theirName) theirName = name;
+      turns.push({sp, txt: m[2].trim().slice(0,1200)});
+    } else if(labeled && turns.length){
+      const last = turns[turns.length-1];               /* wrapped lines stay with their speaker */
+      if(last.txt.length < 1200) last.txt = (last.txt+'\n'+ln).slice(0,1200);
+    } else {
+      turns.push({sp:'them', txt: ln.slice(0,1200)});
+    }
+    if(turns.length >= CV_MAX_TURNS) break;
+  }
+  return { turns, theirName };
+}
+
+/* ---- shared task row ---------------------------------------------------- */
+function buildCtRow(t){
+  const tkey = dkey(today0());
+  const d = document.createElement('div');
+  d.className = 'ctrow' + (t.done ? ' done' : '') +
+    (!t.done && t.due && t.due < tkey ? ' over' : '') +
+    (!t.done && t.due === tkey ? ' today' : '');
+  d.innerHTML = '<button class="box" aria-label="Mark done"></button>' +
+    '<div class="ctxt">'+esc(t.txt)+
+      (t.who ? '<span class="ctmeta">'+esc(String(t.who).toUpperCase())+'</span>' : '')+'</div>' +
+    (t.due ? '<span class="duechip">'+(!t.done && t.due < tkey ? 'OVERDUE · ' : '')+esc(fmtDue(t.due))+'</span>' : '') +
+    '<button class="towork" title="Copy into the Work list">→ WORK</button>' +
+    '<button class="del" aria-label="Delete">✕</button>';
+  d.querySelector('.box').onclick = () => { t.done = !t.done; ctPut(t); renderConvos(); renderCal(); };
+  d.querySelector('.towork').onclick = () => {
+    addItem('work', t.txt + (t.due ? ' (due '+fmtDue(t.due)+')' : ''));
+    render('work');
+    toast('COPIED TO WORK ✓');
+  };
+  d.querySelector('.del').onclick = () => {
+    const snap = Object.assign({}, t);
+    state.meta['ct.'+t.id] = null; markMeta('ct.'+t.id);
+    renderConvos(); renderCal();
+    toast('TASK DELETED', {action:'UNDO', onAction(){ ctPut(snap); renderConvos(); renderCal(); }});
+  };
+  return d;
+}
+
+/* ---- conversations view ------------------------------------------------- */
+function renderConvos(){
+  const listEl = $('#cvList');
+  if(!listEl) return;
+  const all = cvAll();
+  if(cvSel && !cvGet(cvSel)) cvSel = '';
+  if(!cvSel && all.length) cvSel = all[0].id;
+  listEl.textContent = '';
+  if(!all.length){
+    const e = document.createElement('div');
+    e.className = 'empty'; e.textContent = 'No conversations saved yet. Paste one above.';
+    listEl.appendChild(e);
+  }
+  all.forEach(r => {
+    const flags = r.turns.filter(t => isAction(t.txt)).length;
+    const b = document.createElement('button');
+    b.className = 'cvli' + (r.id === cvSel ? ' on' : '');
+    b.innerHTML = '<span class="w">'+esc(r.who||'—')+'</span>' +
+      '<span class="m">'+esc(fmtDue(r.date)||r.date||'')+' · '+r.turns.length+' LINES'+(flags?' · ⚑ '+flags:'')+'</span>';
+    b.onclick = () => { cvSel = r.id; cvOpenForm = -1; renderConvos(); };
+    listEl.appendChild(b);
+  });
+  renderCvDetail();
+  renderCtList();
+}
+function renderCvDetail(){
+  const host = $('#cvDetail');
+  if(!host) return;
+  host.textContent = '';
+  const rec = cvGet(cvSel);
+  if(!rec){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'Save a conversation and it opens here — every line in its own box, tasks one tap away.';
+    host.appendChild(e);
+    return;
+  }
+  const spTag = String(rec.who||'THEM').trim().split(/\s+/).pop().toUpperCase().slice(0,12) || 'THEM';
+
+  const head = document.createElement('div');
+  head.className = 'cvd-head';
+  head.innerHTML = '<span class="w">'+esc(rec.who||'—')+'</span>' +
+    '<span class="d">'+esc(fmtDue(rec.date)||rec.date||'')+'</span>' +
+    '<button class="x">DELETE RECORD</button>';
+  head.querySelector('.x').onclick = () => {
+    const snap = JSON.parse(JSON.stringify(rec));
+    state.meta['cv.'+rec.id] = null; markMeta('cv.'+rec.id);
+    cvSel = ''; renderConvos();
+    toast('RECORD DELETED', {action:'UNDO', onAction(){ cvPut(snap); cvSel = snap.id; renderConvos(); }});
+  };
+  host.appendChild(head);
+
+  const bw = document.createElement('div');
+  bw.className = 'cv-bubbles';
+  rec.turns.forEach((t, i) => {
+    const flagged = isAction(t.txt);
+    const b = document.createElement('div');
+    b.className = 'cvb ' + (t.sp === 'me' ? 'me' : 'them') + (flagged ? ' flag' : '');
+    b.innerHTML = '<div class="bh"><span class="bn">'+String(i+1).padStart(2,'0')+'</span>' +
+      '<button class="sp" title="Tap to switch speaker">'+(t.sp === 'me' ? 'ME' : esc(spTag))+'</button>' +
+      (flagged ? '<span class="flagmark">⚑</span>' : '') +
+      '<button class="mk">＋ TASK</button></div>' +
+      '<div class="bt">'+esc(t.txt)+'</div>';
+    b.querySelector('.sp').onclick = () => { t.sp = t.sp === 'me' ? 'them' : 'me'; cvPut(rec); renderCvDetail(); };
+    b.querySelector('.mk').onclick = () => { cvOpenForm = cvOpenForm === i ? -1 : i; renderCvDetail(); };
+    if(cvOpenForm === i){
+      const f = document.createElement('div');
+      f.className = 'mkform';
+      f.innerHTML = '<input type="text" maxlength="200" aria-label="Task text">' +
+        '<input type="date" aria-label="Due date">' +
+        '<button class="go">ADD</button><button class="no">✕</button>';
+      const ti = f.querySelector('input[type=text]'), di = f.querySelector('input[type=date]');
+      ti.value = t.txt.replace(/\s+/g,' ').trim().slice(0,200);
+      di.value = guessDue(t.txt);
+      f.querySelector('.go').onclick = () => {
+        const v = ti.value.trim();
+        if(!v) return;
+        ctPut({id:uid(), txt:v.slice(0,200), due:di.value||'', who:rec.who||'', cid:rec.id, done:false});
+        cvOpenForm = -1;
+        renderConvos(); renderCal();
+        toast('TASK ADDED ✓'+(di.value ? ' · DUE '+fmtDue(di.value) : ''));
+      };
+      f.querySelector('.no').onclick = () => { cvOpenForm = -1; renderCvDetail(); };
+      b.appendChild(f);
+      setTimeout(() => ti.focus(), 30);
+    }
+    bw.appendChild(b);
+  });
+  host.appendChild(bw);
+
+  /* summary */
+  const sum = document.createElement('div');
+  sum.className = 'cv-sum';
+  sum.innerHTML = '<div class="cv-boxtitle">SUMMARY — WHAT THIS CAME DOWN TO</div>' +
+    '<textarea placeholder="Write it in a sentence or two — or pull the flagged lines below."></textarea>' +
+    '<button class="pull">⚑ PULL KEY POINTS INTO SUMMARY</button>';
+  const ta = sum.querySelector('textarea');
+  ta.value = rec.sum || '';
+  let sumT = 0;
+  ta.addEventListener('input', () => {
+    clearTimeout(sumT);
+    sumT = setTimeout(() => { rec.sum = ta.value.slice(0,2000); cvPut(rec); }, 500);
+  });
+  sum.querySelector('.pull').onclick = () => {
+    const pts = rec.turns.filter(t => isAction(t.txt))
+      .map(t => '• '+t.txt.replace(/\s+/g,' ').trim().slice(0,160));
+    if(!pts.length){ toast('NO FLAGGED LINES IN THIS ONE'); return; }
+    rec.sum = ((ta.value.trim() ? ta.value.trim()+'\n' : '') + pts.join('\n')).slice(0,2000);
+    cvPut(rec);
+    ta.value = rec.sum;
+    toast('KEY POINTS PULLED ✓');
+  };
+  host.appendChild(sum);
+}
+function renderCtList(){
+  const host = $('#ctList');
+  if(!host) return;
+  host.textContent = '';
+  const arr = ctAll().sort((a,b) => {
+    if(!!a.done !== !!b.done) return a.done ? 1 : -1;
+    return (a.due||'9999').localeCompare(b.due||'9999') || (a.ut||0)-(b.ut||0);
+  });
+  if(!arr.length){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'Nothing owed yet. Flagged lines up there become tasks down here.';
+    host.appendChild(e);
+    return;
+  }
+  arr.forEach(t => host.appendChild(buildCtRow(t)));
+}
+function bindConvos(){
+  const dateInp = $('#cvDate');
+  if(dateInp && !dateInp.value) dateInp.value = dkey(today0());
+  $('#cvSave').onclick = () => {
+    const who = $('#cvWho').value.trim();
+    const raw = $('#cvPaste').value;
+    if(!raw.trim()){ toast('PASTE THE CONVERSATION FIRST', {bad:true}); return; }
+    const parsed = parseTranscript(raw);
+    if(!parsed.turns.length){ toast('NOTHING TO SAVE THERE', {bad:true}); return; }
+    const rec = {
+      id: uid(),
+      who: (who || parsed.theirName || 'Unknown').slice(0,60),
+      date: $('#cvDate').value || dkey(today0()),
+      turns: parsed.turns,
+      sum: ''
+    };
+    cvPut(rec);
+    cvSel = rec.id; cvOpenForm = -1;
+    $('#cvPaste').value = '';
+    if(!who && parsed.theirName) $('#cvWho').value = parsed.theirName;
+    renderConvos(); renderCal();
+    const flags = rec.turns.filter(t => isAction(t.txt)).length;
+    toast('SAVED ✓ '+rec.turns.length+' LINES'+(flags ? ' · '+flags+' FLAGGED ⚑' : ''));
+  };
+  const qAdd = () => {
+    const ti = $('#ctQuickTxt'), di = $('#ctQuickDue');
+    const v = ti.value.trim();
+    if(!v) return;
+    ctPut({id:uid(), txt:v.slice(0,200), due:di.value||guessDue(v), who:'', cid:'', done:false});
+    ti.value = ''; di.value = '';
+    renderConvos(); renderCal();
+  };
+  $('#ctQuickAdd').onclick = qAdd;
+  $('#ctQuickTxt').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); qAdd(); } });
+}
+
+/* ---- calendar view ------------------------------------------------------ */
+function renderCal(){
+  const grid = $('#calGrid');
+  if(!grid) return;
+  if(!calCur) calCur = today0();
+  const y = calCur.getFullYear(), m = calCur.getMonth();
+  $('#calTitle').textContent = MONTHS[m]+' '+y;
+  const counts = {};
+  ctAll().forEach(t => { if(t.due && !t.done) counts[t.due] = (counts[t.due]||0)+1; });
+  const tkey = dkey(today0());
+  const d = new Date(y, m, 1 - new Date(y,m,1).getDay());
+  grid.textContent = '';
+  DAYS3.forEach(x => {
+    const h = document.createElement('div');
+    h.className = 'ch'; h.textContent = x;
+    grid.appendChild(h);
+  });
+  for(let i = 0; i < 42; i++){
+    const k = dkey(d), n = counts[k]||0;
+    const c = document.createElement('button');
+    c.className = 'cc' + (d.getMonth() !== m ? ' out' : '') + (k === tkey ? ' td' : '') +
+                  (k === calSelDay ? ' sel' : '') + (n ? ' has' : '');
+    c.innerHTML = '<span>'+d.getDate()+'</span>'+(n ? '<i>'+(n>1?n:'')+'</i>' : '');
+    c.onclick = ((key) => () => { calSelDay = calSelDay === key ? '' : key; renderCal(); })(k);
+    grid.appendChild(c);
+    d.setDate(d.getDate()+1);
+  }
+  renderCalDay();
+}
+function renderCalDay(){
+  const host = $('#calDay');
+  if(!host) return;
+  host.textContent = '';
+  if(!calSelDay){
+    const e = document.createElement('div');
+    e.className = 'empty'; e.textContent = 'Tap a day to see what\'s due. Gold dots mean something is.';
+    host.appendChild(e);
+    return;
+  }
+  const t = document.createElement('div');
+  t.className = 'cv-boxtitle';
+  t.textContent = 'DUE '+(fmtDue(calSelDay)||calSelDay);
+  host.appendChild(t);
+  const due = ctAll().filter(x => x.due === calSelDay)
+    .sort((a,b) => (a.done?1:0)-(b.done?1:0) || (a.ut||0)-(b.ut||0));
+  if(!due.length){
+    const e = document.createElement('div');
+    e.className = 'empty'; e.textContent = 'Nothing due this day.';
+    host.appendChild(e);
+    return;
+  }
+  due.forEach(x => host.appendChild(buildCtRow(x)));
+}
+function bindCalendar(){
+  $('#calPrev').onclick = () => { calCur = new Date(calCur.getFullYear(), calCur.getMonth()-1, 1); renderCal(); };
+  $('#calNext').onclick = () => { calCur = new Date(calCur.getFullYear(), calCur.getMonth()+1, 1); renderCal(); };
+  $('#calTodayBtn').onclick = () => { calCur = today0(); calSelDay = dkey(today0()); renderCal(); };
+}
+
+/* ==========================================================================
+   12. WIRING
+   ======================================================================== */
+function bindLists(){
+  $$('[data-add]').forEach(b => b.onclick = () => {
+    const list = b.dataset.add;
+    const input = document.getElementById('in-'+list);
+    const v = input.value.trim();
+    if(!v) return;
+    input.value = '';
+    addItem(list, v);
+    render(list);
+    input.focus();
+  });
+  $$('.adder input').forEach(inp => inp.addEventListener('keydown', e => {
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    const list = inp.id.replace('in-','');
+    const v = inp.value.trim();
+    if(!v) return;
+    inp.value = '';
+    addItem(list, v);
+    render(list);
+  }));
+  $$('[data-clear]').forEach(b => b.onclick = () => clearList(b.dataset.clear));
+  $$('[data-sweep]').forEach(b => b.onclick = () => sweepDone(b.dataset.sweep));
+  $$('[data-hide]').forEach(b => b.onclick = () => {
+    const l = b.dataset.hide;
+    state.meta.hideDone[l] = !state.meta.hideDone[l];
+    markMeta('hideDone.'+l);
+    render(l);
+  });
+}
+
+function bindNav(){
+  $$('nav button').forEach(b => b.onclick = () => {
+    $$('nav button').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-current','false'); });
+    b.classList.add('on'); b.setAttribute('aria-current','true');
+    $$('.view').forEach(v => v.classList.remove('on'));
+    const view = document.getElementById('view-'+b.dataset.view);
+    if(view) view.classList.add('on');
+  });
+}
+
+function bindBackup(){
+  $('#saveBtn').onclick = () => { flush(); toast('SAVED ✓'); Sync.run('manual'); };
+  $('#exportBtn').onclick = () => {
+    flush();
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'intrazone-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('BACKUP DOWNLOADED ✓');
+  };
+  const fileInp = $('#importFile');
+  $('#importBtn').onclick = () => fileInp.click();
+  fileInp.onchange = () => {
+    const f = fileInp.files && fileInp.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const incoming = migrate(JSON.parse(r.result));
+        if(!incoming.lists) throw new Error('shape');
+        /* merged, not replaced — importing a backup should never delete work
+           you have done since that backup was taken */
+        state = merge(state, incoming);
+        touch(); flush(); renderAll();
+        toast('BACKUP MERGED ✓');
+      }catch(e){ toast('COULD NOT READ THAT FILE', {bad:true}); }
+      fileInp.value = '';
+    };
+    r.onerror = () => { toast('COULD NOT READ THAT FILE', {bad:true}); fileInp.value = ''; };
+    r.readAsText(f);
+  };
+}
+
+/* ---- sync sheet -------------------------------------------------------- */
+function bindSync(){
+  const scrim = $('#syncScrim');
+  const modes = $('#syncModes');
+  const panes = { jsonblob:$('#paneJsonblob'), custom:$('#paneCustom') };
+  let mode = Sync.cfg.mode || 'off';
+
+  function paintSheet(){
+    $$('#syncModes button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+    panes.jsonblob.classList.toggle('hidden', mode !== 'jsonblob');
+    panes.custom.classList.toggle('hidden', mode !== 'custom');
+    $('#paneShared').classList.toggle('hidden', mode === 'off');
+    $('#syncCode').value = Sync.code();
+  }
+  function readForm(){
+    return {
+      mode,
+      blobId: $('#blobId').value.trim(),
+      url:    $('#customUrl').value.trim(),
+      hName:  $('#customHeaderName').value.trim(),
+      hValue: $('#customHeaderValue').value,
+      pass:   $('#syncPass').value
+    };
+  }
+  function fillForm(c){
+    $('#blobId').value = c.blobId || '';
+    $('#customUrl').value = c.url || '';
+    $('#customHeaderName').value = c.hName || '';
+    $('#customHeaderValue').value = c.hValue || '';
+    $('#syncPass').value = c.pass || '';
+  }
+  function open(){
+    mode = Sync.cfg.mode || 'off';
+    fillForm(Sync.cfg);
+    paintSheet();
+    scrim.classList.add('on');
+    if(!Crypt.available){
+      Sync.log('This browser will not encrypt on an insecure connection, so the passphrase is ignored here. Serve the page over https to turn encryption back on.');
+    }
+  }
+  function close(){ scrim.classList.remove('on'); }
+
+  $('#syncOpen').onclick = open;
+  $('#syncClose').onclick = close;
+  scrim.addEventListener('click', e => { if(e.target === scrim) close(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && scrim.classList.contains('on')) close(); });
+
+  modes.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]');
+    if(!b) return;
+    mode = b.dataset.mode;
+    paintSheet();
+  });
+
+  /* Pasting a pairing code anywhere sensible should just work. */
+  function tryCode(str){
+    const c = Sync.decode(str);
+    if(!c) return false;
+    mode = c.mode || 'off';
+    fillForm(c);
+    paintSheet();
+    Sync.log('Pairing code read. Press Save & sync now to join.');
+    return true;
+  }
+  $('#blobId').addEventListener('paste', e => {
+    const txt = (e.clipboardData || window.clipboardData).getData('text');
+    if(txt && txt.trim().indexOf('IZ1-') === 0){ e.preventDefault(); tryCode(txt); }
+  });
+
+  $('#blobNew').onclick = async () => {
+    const btn = $('#blobNew');
+    btn.disabled = true; btn.textContent = '…';
+    try{
+      const id = await Sync.createLocker();
+      $('#blobId').value = id;
+      Sync.log('Locker created. Set a passphrase, then press Save & sync now.');
+    }catch(e){
+      Sync.log(Sync.friendly(e) + ' You can also open jsonblob.com, save an empty {} there, and paste the ID from its address bar.');
+    }finally{ btn.disabled = false; btn.textContent = 'CREATE'; }
+  };
+
+  $('#copyCode').onclick = async () => {
+    const v = $('#syncCode').value;
+    if(!v){ toast('SAVE THE SETTINGS FIRST', {bad:true}); return; }
+    try{ await navigator.clipboard.writeText(v); toast('CODE COPIED ✓'); }
+    catch(e){ $('#syncCode').select(); toast('PRESS COPY ON YOUR KEYBOARD'); }
+  };
+
+  $('#syncSave').onclick = async () => {
+    const c = readForm();
+    if(c.mode === 'jsonblob' && !c.blobId){ Sync.log('Enter a sync ID, or press Create to make one.'); return; }
+    if(c.mode === 'custom' && !/^https?:\/\//i.test(c.url)){ Sync.log('The endpoint needs to be a full http or https address.'); return; }
+    Sync.set(c);
+    paintSheet();
+    if(c.mode === 'off'){ Sync.log('Sync is off. Everything is stored on this device.'); toast('SYNC OFF'); return; }
+    const ok = await Sync.run('manual');
+    if(ok){ toast('SYNC ON ✓'); paintSheet(); }
+  };
+  $('#syncPullOnly').onclick = () => Sync.pullOnly();
+  $('#syncForget').onclick = () => {
+    Sync.set({mode:'off'});
+    mode = 'off'; fillForm({}); paintSheet();
+    Sync.log('Sync is off. Everything is stored on this device.');
+    toast('SYNC OFF');
+  };
+
+  /* opening a shared link like page.html#sync=IZ1-… configures the device */
+  if(location.hash.indexOf('#sync=') === 0){
+    const c = Sync.decode(decodeURIComponent(location.hash.slice(6)));
+    if(c){
+      Sync.set(c);
+      history.replaceState(null,'',location.pathname+location.search);
+      toast('SYNC CODE APPLIED ✓');
+    }
+  }
+  Sync.paint();
+  if(Sync.cfg.mode !== 'off') Sync.log('Sync is on. Last check pending…');
+}
+
+/* ==========================================================================
+   13. DIAGNOSTICS — a small hatch for checking the machinery from the console
+   ======================================================================== */
+window.__IZ_TEST = {
+  state: () => state,
+  ticker: Ticker,
+  rafCount(){ return Ticker.pending ? 1 : (Ticker.busy ? 1 : 0); },
+  mergeProbe(){
+    /* Timestamps must sit inside the tombstone window, otherwise the 60-day
+       sweep quite correctly throws the test fixtures away before we look. */
+    const T = now(), mk = items => { const s = blank(); s.lists.general = items; return s; };
+    const A = mk([{id:'a', txt:'old text',   done:false, ord:0, ut:T-9000, del:0},
+                  {id:'b', txt:'edited late',done:false, ord:1, ut:T-1000, del:0},
+                  {id:'c', txt:'local only', done:false, ord:2, ut:T-9000, del:0},
+                  {id:'e', txt:'doomed',     done:false, ord:4, ut:T-9000, del:0}]);
+    const B = mk([{id:'a', txt:'new text',   done:true,  ord:0, ut:T-2000, del:0},
+                  {id:'b', txt:'',           done:false, ord:1, ut:T-8000, del:T-8000},
+                  {id:'d', txt:'remote only',done:false, ord:3, ut:T-2000, del:0},
+                  {id:'e', txt:'',           done:false, ord:4, ut:T-1000, del:T-1000}]);
+    const m = merge(A,B);
+    const get = id => m.lists.general.find(i => i.id === id);
+    const alive = id => { const i = get(id); return !!i && !i.del; };
+    return {
+      newerWins:        get('a') ? get('a').txt === 'new text' : false,
+      deleteWins:       !alive('e'),          /* delete newer than the edit -> gone */
+      adopted:          alive('c') && alive('d'),
+      resurrectBlocked: alive('b'),           /* edit newer than the delete -> kept */
+      ordering:         m.lists.general.every((it,i,a) => i === 0 || a[i-1].ord <= it.ord)
+    };
+  },
+  codecProbe(){
+    const before = Sync.cfg;
+    Sync.set({mode:'custom', url:'https://x.test/a.json', hName:'K', hValue:'v', pass:'p ä ß'});
+    const code = Sync.code();
+    const back = Sync.decode(code);
+    Sync.set(before);
+    return {
+      roundTrip: !!back && back.url === 'https://x.test/a.json' && back.pass === 'p ä ß' && back.mode === 'custom',
+      garbageNull: Sync.decode('hello') === null && Sync.decode('IZ1-@@@@') === null,
+      code
+    };
+  },
+  async cryptProbe(){
+    if(!Crypt.available) return {ok:'skipped', badRejected:'skipped'};
+    const pkg = await Crypt.seal({hi:'there', n:42}, 'correct horse', 'salty');
+    const good = await Crypt.open(pkg, 'correct horse', 'salty');
+    let badRejected = false;
+    try{ await Crypt.open(pkg, 'wrong', 'salty'); }catch(e){ badRejected = e.message === 'BADPASS'; }
+    return { ok: !!good && good.hi === 'there' && good.n === 42 && pkg.enc === 1, badRejected };
+  }
+};
+
+/* ==========================================================================
+   14. BOOT
+   ======================================================================== */
+async function boot(){
+  Store.harden();
+  let loaded = await Store.read();
+  if(!loaded){
+    const legacy = Store.readLegacy();
+    if(legacy) loaded = legacy;
+  }
+  state = migrate(loaded);
+  rollDayIfNeeded();
+  Store.write(state);
+  setSaveStatus(state.savedAt ? 'SAVED · '+new Date(state.savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : 'AUTOSAVE ON');
+
+  bindLists(); bindNav(); bindBackup(); bindSync();
+  bindConvos(); bindCalendar();
+  LISTS.forEach(render);
+  refresh();
+  renderConvos(); renderCal();
+  tick();
+
+  /* keep devices in step without hammering anything */
+  setInterval(() => { if(!document.hidden) Sync.run('auto'); }, 90000);
+  window.addEventListener('online', () => Sync.run('auto'));
+  Sync.run('boot');
+
+  /* the intro hands over the screen when it's finished */
+  const start = () => {
+    document.body.classList.add('ready');
+    setTimeout(explodeIn, 50);
+  };
+  if(window.INTRAZONE_INTRO) window.INTRAZONE_INTRO.onEnter = start;
+  else start();
+  /* belt and braces: if the intro ever fails to load, don't leave a blank page */
+  setTimeout(() => { if(!document.body.classList.contains('ready')) start(); }, 12000);
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
